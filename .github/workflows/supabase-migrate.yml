@@ -1,0 +1,27 @@
+name: Supabase migrate
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+    inputs:
+      mark_applied_up_to:
+        description: "ONE-TIME: mark these already-run migrations as applied (e.g. 0001 0002 0003). Leave empty normally."
+        required: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$PROJECT_REF"
+      - name: Mark already-applied migrations (one-time)
+        if: ${{ inputs.mark_applied_up_to != '' }}
+        run: supabase migration repair --status applied ${{ inputs.mark_applied_up_to }}
+      - run: supabase db push
