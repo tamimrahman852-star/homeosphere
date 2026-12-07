@@ -24,6 +24,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data: adms } = await supabase.from("admissions").select("id,status,rejection_reason,courses(title),invoices(id,amount,status)").order("created_at", { ascending: false });
   const { data: pays } = await supabase.from("payments").select("invoice_id,method,transaction_id,status");
   const { data: groups } = await supabase.rpc("my_groups");
+  const { data: st } = await supabase.from("website_settings").select("key,value").like("key", "pay_%");
+  const num = (m: string) => st?.find((x) => x.key === `pay_number_${m}`)?.value;
+  const instr = st?.find((x) => x.key === "pay_instructions")?.value;
   return (
     <Shell title="My Admissions">
       {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
@@ -32,8 +35,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <p>Invoice ৳{inv?.amount}: <b>{inv?.status}</b></p>
           {mine.map((p, i) => <p key={i} className="text-xs">{p.method} {p.transaction_id}: {p.status}</p>)}
           {inv?.status === "unpaid" && !pending && (
-            <><PayOnline invoice={inv.id} /><form action={pay} className="mt-2 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
-              <select name="method" className={inp}><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank transfer</option><option value="other">Other</option></select>
+            <><div className="rounded bg-slate-50 p-2 text-xs text-slate-900"><p>{instr}</p>{["bkash", "nagad", "rocket", "upay"].map((m) => num(m) && <p key={m}><b>{m}</b>: {num(m)} (Send Money)</p>)}</div><PayOnline invoice={inv.id} /><form action={pay} className="mt-2 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
+              <select name="method" className={inp}><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="upay">Upay</option><option value="bank">Bank transfer</option><option value="other">Other</option></select>
               <input name="sender" required placeholder="Sender number / account" className={inp} /><input name="txn" required placeholder="Transaction ID" className={inp} />
               <button className="rounded bg-brand p-2 text-white">Submit payment for verification</button></form></>)}
           {pending && <p className="mt-1 text-amber-600">Payment awaiting verification.</p>}</div>); })}

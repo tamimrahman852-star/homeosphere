@@ -16,4 +16,4 @@ Patient profile, medical history, medications, allergies, follow-ups, printable 
 ## Not built yet
 bKash and Nagad automatic APIs (need approved merchant credentials), SMS sending, S3/CloudFront (Supabase Storage is used), full Bengali translation of every page, college-admin portal, drag-and-drop question ordering, per-feature automated tests.
 
-Apply migrations 0001..0009 in order. This platform does not diagnose or prescribe.
+Apply migrations 0001..0010 in order. This platform does not diagnose or prescribe.
