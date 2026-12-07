@@ -31,8 +31,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!user) redirect("/login");
   const { data } = await supabase.from("medical_files").select("*").order("created_at", { ascending: false });
   const files = await Promise.all((data ?? []).map(async (f) => ({ ...f, url: (await supabase.storage.from("medical-files").createSignedUrl(f.path, 300)).data?.signedUrl })));
-  return (<Shell title="Medical Documents (private)">{error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-    <form action={upload} className="mb-4 flex gap-2"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required /><button className="rounded bg-brand px-3 text-white">Upload</button></form>
-    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="flex justify-between rounded border p-2 text-sm"><a className="text-accent underline" href={f.url}>{f.original_name}</a>
-      <form action={remove}><input type="hidden" name="path" value={f.path} /><button className="rounded border px-2">Delete</button></form></li>)}</ul></Shell>);
+  return (<Shell title="Medical Documents (private)">{error && <p className="alert alert-error mb-3">{error}</p>}
+    <form action={upload} className="mb-4 flex gap-2"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required /><button className="btn btn-primary">Upload</button></form>
+    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="card flex justify-between text-sm"><a className="link" href={f.url}>{f.original_name}</a>
+      <form action={remove}><input type="hidden" name="path" value={f.path} /><button className="btn btn-ghost btn-sm">Delete</button></form></li>)}</ul></Shell>);
 }

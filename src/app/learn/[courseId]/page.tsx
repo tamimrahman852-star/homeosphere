@@ -34,15 +34,15 @@ export default async function Page({ params }: { params: Promise<{ courseId: str
   const pct = lessons.length ? Math.round((lessons.filter((l) => doneSet.has(l.id)).length / lessons.length) * 100) : 0;
   return (
     <Shell title={course?.title ?? "Course"}>
-      <div className="mb-4 h-2 rounded bg-slate-200"><div className="h-2 rounded bg-brand" style={{ width: `${pct}%` }} /></div><p className="mb-4 text-xs">Progress {pct}%</p>
-      {cert && <p className="mb-4 rounded bg-green-50 p-2 text-sm text-green-800">Certificate issued. Verification code: <b>{cert.code}</b></p>}
-      <h2 className="font-semibold">Lessons</h2>
-      {lessons.map((l) => <div key={l.id} className="my-2 rounded border p-3 text-sm"><b>{l.title}</b> ({l.kind}) {l.url && <a className="ml-2 text-accent underline" href={l.url} target="_blank" rel="noopener noreferrer">Open</a>}<p>{l.body}</p>
-        {doneSet.has(l.id) ? <span className="text-green-700">✔ done</span> : <form action={done}><input type="hidden" name="lesson" value={l.id} /><input type="hidden" name="course" value={courseId} /><button className="rounded border px-2">Mark complete</button></form>}</div>)}
-      <h2 className="mt-4 font-semibold">Assignments</h2>
-      {asg?.map((a) => { const s = subs?.find((x) => x.assignment_id === a.id); return (<div key={a.id} className="my-2 rounded border p-3 text-sm"><b>{a.title}</b><p>{a.description}</p>
-        {s ? <p>Submitted. Grade: {s.grade ?? "pending"} {s.feedback}</p> : <form action={submit} className="grid gap-2"><input type="hidden" name="assignment" value={a.id} /><input type="hidden" name="course" value={courseId} /><textarea name="body" required className={inp} /><button className="rounded bg-brand p-2 text-white">Submit</button></form>}</div>); })}
-      <h2 className="mt-4 font-semibold">Exams</h2>
-      {exams?.map((e) => { const at = atts?.find((x) => x.exam_id === e.id); return <div key={e.id} className="my-2 rounded border p-3 text-sm">{e.title} {at ? <b>Score {at.score}/{at.total}</b> : <Link className="text-accent underline" href={`/exams/${e.id}`}>Take exam</Link>}</div>; })}
+      <div className="mb-4 h-2 overflow-hidden rounded-full bg-line"><div className="h-2 rounded-full bg-brand" style={{ width: `${pct}%` }} /></div><p className="mb-4 text-xs">Progress {pct}%</p>
+      {cert && <p className="alert alert-ok mb-4">Certificate issued. Verification code: <b>{cert.code}</b></p>}
+      <h2 className="section-title">Lessons</h2>
+      {lessons.map((l) => <div key={l.id} className="card my-2 text-sm"><b>{l.title}</b> ({l.kind}) {l.url && <a className="link ml-2" href={l.url} target="_blank" rel="noopener noreferrer">Open</a>}<p>{l.body}</p>
+        {doneSet.has(l.id) ? <span className="text-green-700">✔ done</span> : <form action={done}><input type="hidden" name="lesson" value={l.id} /><input type="hidden" name="course" value={courseId} /><button className="btn btn-ghost btn-sm">Mark complete</button></form>}</div>)}
+      <h2 className="section-title">Assignments</h2>
+      {asg?.map((a) => { const s = subs?.find((x) => x.assignment_id === a.id); return (<div key={a.id} className="card my-2 text-sm"><b>{a.title}</b><p>{a.description}</p>
+        {s ? <p>Submitted. Grade: {s.grade ?? "pending"} {s.feedback}</p> : <form action={submit} className="grid gap-2"><input type="hidden" name="assignment" value={a.id} /><input type="hidden" name="course" value={courseId} /><textarea name="body" required className={inp} /><button className="btn btn-primary">Submit</button></form>}</div>); })}
+      <h2 className="section-title">Exams</h2>
+      {exams?.map((e) => { const at = atts?.find((x) => x.exam_id === e.id); return <div key={e.id} className="card my-2 text-sm">{e.title} {at ? <b>Score {at.score}/{at.total}</b> : <Link className="link" href={`/exams/${e.id}`}>Take exam</Link>}</div>; })}
     </Shell>);
 }

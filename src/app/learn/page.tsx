@@ -8,5 +8,5 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("enrollments").select("course_id,courses(title)");
-  return <Shell title="My Learning"><ul className="space-y-2">{data?.map((e: any) => <li key={e.course_id}><Link className="block rounded border p-3 text-accent" href={`/learn/${e.course_id}`}>{e.courses?.title}</Link></li>)}{!data?.length && <li className="text-sm text-slate-500">Not enrolled in any course yet.</li>}</ul></Shell>;
+  return <Shell title="My Learning"><ul className="space-y-2">{data?.map((e: any) => <li key={e.course_id}><Link className="card card-hover block font-medium text-brand" href={`/learn/${e.course_id}`}>{e.courses?.title}</Link></li>)}{!data?.length && <li className="text-sm muted">Not enrolled in any course yet.</li>}</ul></Shell>;
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Frame } from "@/components/Shell";
 import { createClient } from "@/lib/supabase/server";
 import CaseForm from "@/components/CaseForm";
 import { isVisible, isEmpty } from "@/lib/visibility";
@@ -50,12 +51,12 @@ export default async function NewCase({ searchParams }: { searchParams: Promise<
   const initial: Record<string, unknown> = {};
   if (draft) { const { data } = await supabase.from("case_answers").select("question_id,value").eq("case_id", draft.id); data?.forEach((r) => (initial[r.question_id] = r.value)); }
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-2 text-2xl font-semibold text-brand">Case taking</h1>
-      <p className="mb-4 text-xs text-slate-500">Information collected here is for clinician review. It is not a diagnosis or prescription.</p>
-      {sp.saved && <p className="mb-3 rounded bg-green-50 p-2 text-sm text-green-700">Draft saved.</p>}
-      {sp.error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">Please answer all required questions.</p>}
+    <Frame>
+      <h1 className="mb-6">Case taking</h1>
+      <p className="mb-4 text-xs muted">Information collected here is for clinician review. It is not a diagnosis or prescription.</p>
+      {sp.saved && <p className="alert alert-ok mb-3">Draft saved.</p>}
+      {sp.error && <p className="alert alert-error mb-3">Please answer all required questions.</p>}
       <CaseForm questions={questions} options={options} rules={rules} initial={initial} action={save} />
-    </main>
+    </Frame>
   );
 }

@@ -50,16 +50,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data: enr } = await supabase.from("enrollments").select("course_id,student_id,profiles(full_name)").in("course_id", ids);
   return (
     <Shell title="Teacher Dashboard">
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      {mine.map((m: any) => (<section key={m.course_id} className="mb-6 rounded border p-3"><h2 className="font-semibold text-brand">{m.courses?.title}</h2>
+      {error && <p className="alert alert-error mb-3">{error}</p>}
+      {mine.map((m: any) => (<section key={m.course_id} className="card mb-6"><h2 className="section-title">{m.courses?.title}</h2>
         <p className="text-xs">Students: {enr?.filter((e) => e.course_id === m.course_id).length}</p>
         {["lesson", "assignment", "exam", "announce"].map((t) => (<details key={t} className="my-1 text-sm"><summary className="cursor-pointer">Add {t}</summary>
           <form action={add} className="mt-1 grid gap-2"><input type="hidden" name="course" value={m.course_id} /><input type="hidden" name="t" value={t} />
             <input name="title" required placeholder="Title" className={inp} />
             {t === "lesson" && <><select name="kind" className={inp}><option value="video">Video link</option><option value="pdf">PDF link</option><option value="text">Text</option><option value="live">Live class link</option></select><input name="url" placeholder="URL" className={inp} /><input name="order" type="number" placeholder="Order" className={inp} /></>}
-            <textarea name="body" placeholder={t === "exam" ? "One per line: question|option1|option2|option3|correct option number" : "Text"} className={inp} /><button className="rounded bg-brand p-2 text-white">Save</button></form></details>))}
-        <form action={cert} className="mt-2 flex gap-2 text-sm"><input type="hidden" name="course" value={m.course_id} /><select name="student" className="rounded border text-slate-900">{enr?.filter((e) => e.course_id === m.course_id).map((e: any) => <option key={e.student_id} value={e.student_id}>{e.profiles?.full_name ?? e.student_id.slice(0, 8)}</option>)}</select><button className="rounded border px-2">Issue certificate</button></form></section>))}
-      <h2 className="font-semibold">Submissions</h2>
-      {subs?.map((s: any) => <form key={s.id} action={grade} className="my-2 rounded border p-2 text-sm"><input type="hidden" name="id" value={s.id} /><b>{s.assignments?.title}</b> · {s.profiles?.full_name}<p>{s.body}</p><input name="grade" type="number" defaultValue={s.grade ?? ""} placeholder="Grade" className="mr-2 rounded border p-1 text-slate-900" /><input name="feedback" placeholder="Feedback" className="mr-2 rounded border p-1 text-slate-900" /><button className="rounded bg-brand px-2 text-white">Save grade</button></form>)}
+            <textarea name="body" placeholder={t === "exam" ? "One per line: question|option1|option2|option3|correct option number" : "Text"} className={inp} /><button className="btn btn-primary">Save</button></form></details>))}
+        <form action={cert} className="mt-2 flex gap-2 text-sm"><input type="hidden" name="course" value={m.course_id} /><select name="student" >{enr?.filter((e) => e.course_id === m.course_id).map((e: any) => <option key={e.student_id} value={e.student_id}>{e.profiles?.full_name ?? e.student_id.slice(0, 8)}</option>)}</select><button className="btn btn-ghost btn-sm">Issue certificate</button></form></section>))}
+      <h2 className="section-title">Submissions</h2>
+      {subs?.map((s: any) => <form key={s.id} action={grade} className="card my-2 text-sm"><input type="hidden" name="id" value={s.id} /><b>{s.assignments?.title}</b> · {s.profiles?.full_name}<p>{s.body}</p><input name="grade" type="number" defaultValue={s.grade ?? ""} placeholder="Grade"  /><input name="feedback" placeholder="Feedback"  /><button className="btn btn-primary btn-sm">Save grade</button></form>)}
     </Shell>);
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Frame } from "@/components/Shell";
 import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 async function addQuestion(fd: FormData) {
@@ -31,10 +32,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data: qs } = await supabase.from("questions").select("id,code,label_bn,type,is_active,needs_review").order("sort_order");
   const inp = "w-full rounded border p-2 text-slate-900";
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <h1 className="mb-4 text-2xl font-semibold text-brand">Question Builder</h1>
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <form action={addQuestion} className="grid gap-2 rounded border p-4">
+    <Frame>
+      <h1 className="mb-6">Question Builder</h1>
+      {error && <p className="alert alert-error mb-3">{error}</p>}
+      <form action={addQuestion} className="card grid gap-2">
         <select name="category_id" required className={inp}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.label_bn}</option>)}</select>
         <input name="code" required placeholder="unique code e.g. headache_site" className={inp} />
         <select name="type" className={inp}>{["text","single_choice","multiple_choice","yes_no","number","date","rating"].map((t) => <option key={t}>{t}</option>)}</select>
@@ -43,16 +44,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <textarea name="options" placeholder={"Options for choice types, one per line: value|বাংলা লেবেল"} className={inp} />
         <input name="sort_order" type="number" placeholder="Order" className={inp} />
         <label className="text-sm"><input type="checkbox" name="is_required" /> Required</label>
-        <button className="rounded bg-brand p-2 text-white">Add question</button>
+        <button className="btn btn-primary">Add question</button>
       </form>
       <ul className="mt-6 space-y-2">
         {qs?.map((q) => (
-          <li key={q.id} className="flex items-center justify-between rounded border p-2 text-sm">
-            <span>{q.label_bn} <code className="text-xs text-slate-500">({q.code}, {q.type})</code>{q.needs_review && <b className="ml-2 text-amber-600">needs review</b>}</span>
-            <form action={toggle}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="active" value={String(q.is_active)} /><button className="rounded border px-2">{q.is_active ? "Disable" : "Enable"}</button></form>
+          <li key={q.id} className="card flex items-center justify-between text-sm">
+            <span>{q.label_bn} <code className="text-xs muted">({q.code}, {q.type})</code>{q.needs_review && <b className="ml-2 text-amber-600">needs review</b>}</span>
+            <form action={toggle}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="active" value={String(q.is_active)} /><button className="btn btn-ghost btn-sm">{q.is_active ? "Disable" : "Enable"}</button></form>
           </li>
         ))}
       </ul>
-    </main>
+    </Frame>
   );
 }

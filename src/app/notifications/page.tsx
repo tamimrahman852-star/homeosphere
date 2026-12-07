@@ -8,6 +8,6 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
-  return <Shell title="Notifications"><form action={markRead}><button className="mb-3 rounded border px-3 py-1 text-sm">Mark all read</button></form>
-    <ul className="space-y-2">{data?.map((n) => <li key={n.id} className={`rounded border p-3 text-sm ${n.is_read ? "" : "border-brand"}`}><b>{n.title}</b><p>{n.body}</p><p className="text-xs text-slate-500">{new Date(n.created_at).toLocaleString()}</p></li>)}{!data?.length && <li className="text-sm text-slate-500">Nothing yet.</li>}</ul></Shell>;
+  return <Shell title="Notifications"><form action={markRead}><button className="btn btn-ghost btn-sm mb-3">Mark all read</button></form>
+    <ul className="space-y-2">{data?.map((n) => <li key={n.id} className={`card text-sm ${n.is_read ? "" : "card-active"}`}><b>{n.title}</b><p>{n.body}</p><p className="text-xs muted">{new Date(n.created_at).toLocaleString()}</p></li>)}{!data?.length && <li className="text-sm muted">Nothing yet.</li>}</ul></Shell>;
 }

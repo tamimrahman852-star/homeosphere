@@ -23,7 +23,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <Shell title={exam?.title ?? "Exam"}>
       <form action={submit} className="space-y-4"><input type="hidden" name="exam" value={id} />
-        {qs?.map((q) => <fieldset key={q.id} className="rounded border p-3 text-sm"><legend className="font-medium">{q.prompt}</legend>{(q.options as string[]).map((o, i) => <label key={i} className="block"><input type="radio" required name={`q_${q.id}`} value={i} /> {o}</label>)}</fieldset>)}
-        <button className="rounded bg-brand px-4 py-2 text-white">Submit (one attempt only)</button></form>
+        {qs?.map((q) => <fieldset key={q.id} className="card text-sm"><legend className="font-medium">{q.prompt}</legend>{(q.options as string[]).map((o, i) => <label key={i} className="block"><input type="radio" required name={`q_${q.id}`} value={i} /> {o}</label>)}</fieldset>)}
+        <button className="btn btn-primary">Submit (one attempt only)</button></form>
     </Shell>);
 }

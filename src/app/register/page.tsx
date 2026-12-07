@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Frame } from "@/components/Shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 async function register(fd: FormData) {
@@ -14,16 +15,20 @@ async function register(fd: FormData) {
 export default async function Register({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-semibold text-brand">Register / নিবন্ধন</h1>
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <form action={register} className="space-y-3">
-        <input name="full_name" required placeholder="Full name" className="w-full rounded border p-2 text-slate-900" />
-        <input name="email" type="email" required placeholder="Email" className="w-full rounded border p-2 text-slate-900" />
-        <input name="password" type="password" minLength={8} required placeholder="Password (min 8)" className="w-full rounded border p-2 text-slate-900" />
-        <button className="w-full rounded bg-brand p-2 text-white">Create account</button>
-      </form>
-      <p className="mt-4 text-sm">Have an account? <Link className="text-accent underline" href="/login">Login</Link></p>
-    </main>
+    <Frame>
+      <div className="fade-up mx-auto max-w-md">
+        <div className="mb-6 text-center"><p className="eyebrow">HomeoSphere</p><h1 className="mt-2">Register / নিবন্ধন</h1><p className="muted mt-2 text-sm">Create your free account in a minute.</p></div>
+        <div className="card p-6 shadow-soft sm:p-8">
+          {error && <p className="alert alert-error mb-4">{error}</p>}
+          <form action={register} className="space-y-4">
+            <input name="full_name" required placeholder="Full name" autoComplete="name" />
+            <input name="email" type="email" required placeholder="Email" autoComplete="email" />
+            <input name="password" type="password" minLength={8} required placeholder="Password (min 8)" autoComplete="new-password" />
+            <button className="btn btn-primary btn-block">Create account</button>
+          </form>
+        </div>
+        <p className="mt-5 text-center text-sm">Have an account? <Link className="link" href="/login">Login</Link></p>
+      </div>
+    </Frame>
   );
 }

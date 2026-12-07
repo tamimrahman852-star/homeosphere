@@ -8,8 +8,8 @@ export default async function Page() {
   return (
     <Shell title="Courses">
       <ul className="space-y-3">{data?.map((c: any) => (
-        <li key={c.id} className="rounded border p-3 text-sm"><b>{c.title}</b> {c.colleges?.name && `— ${c.colleges.name}`}<p>{c.description}</p>
-          <p className="mt-1">Fee: ৳{c.fee}</p><Link href={`/apply/${c.id}`} className="mt-2 inline-block rounded bg-brand px-3 py-1 text-white">Apply</Link></li>))}
-        {!data?.length && <li className="text-slate-500">No courses published yet.</li>}</ul>
+        <li key={c.id} className="card text-sm"><b>{c.title}</b> {c.colleges?.name && `— ${c.colleges.name}`}<p>{c.description}</p>
+          <p className="mt-1">Fee: ৳{c.fee}</p><Link href={`/apply/${c.id}`} className="btn btn-primary btn-sm mt-3">Apply</Link></li>))}
+        {!data?.length && <li className="muted">No courses published yet.</li>}</ul>
     </Shell>);
 }

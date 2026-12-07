@@ -60,29 +60,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     supabase.from("invite_access_logs").select("id", { count: "exact", head: true }),
   ]);
   const F = ({ table, title, children }: { table: string; title: string; children: React.ReactNode }) => (
-    <form action={addRow} className="mb-4 grid gap-2 rounded border p-3"><b>{title}</b><input type="hidden" name="table" value={table} />{children}<button className="rounded bg-brand p-2 text-white">Add</button></form>);
+    <form action={addRow} className="card mb-4 grid gap-2"><b>{title}</b><input type="hidden" name="table" value={table} />{children}<button className="btn btn-primary">Add</button></form>);
   return (
     <Shell title="Admin">
-      <p className="mb-3 text-sm"><a className="text-accent underline" href="/admin/questions">Question Builder</a> · Invite accesses logged: {(logs as any)?.length ?? 0}</p>
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <h2 className="font-semibold">Practitioners awaiting verification (check documents yourself first)</h2>
-      {pend?.map((p: any) => <div key={p.user_id} className="my-2 rounded border p-2 text-sm">{p.profiles?.full_name} · {p.qualification} · reg: {p.registration_no}
-        <form action={verifyPractitioner} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.user_id} /><button name="ok" value="1" className="rounded bg-green-600 px-2 text-white">Verify</button><button name="ok" value="0" className="rounded bg-red-600 px-2 text-white">Reject</button></form></div>)}
-      {!pend?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="mt-4 font-semibold">Submitted cases: assign to practitioner</h2>
-      {subs?.map((c) => <form key={c.id} action={assignCase} className="my-2 flex gap-2 rounded border p-2 text-sm"><input type="hidden" name="case" value={c.id} /><span>Case {c.id.slice(0, 8)}</span>
-        <select name="practitioner" className="rounded border text-slate-900">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><button className="rounded bg-brand px-2 text-white">Assign</button></form>)}
-      {!subs?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="mt-4 font-semibold">Pending payments</h2>
-      {pays?.map((p: any) => <div key={p.id} className="my-2 rounded border p-2 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
-        <form action={reviewPayment} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.id} /><button name="ok" value="1" className="rounded bg-green-600 px-2 text-white">Verify</button><button name="ok" value="0" className="rounded bg-red-600 px-2 text-white">Reject</button></form></div>)}
-      {!pays?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="mt-4 font-semibold">Admissions to review</h2>
+      <p className="mb-3 text-sm"><a className="link" href="/admin/questions">Question Builder</a> · Invite accesses logged: {(logs as any)?.length ?? 0}</p>
+      {error && <p className="alert alert-error mb-3">{error}</p>}
+      <h2 className="section-title">Practitioners awaiting verification (check documents yourself first)</h2>
+      {pend?.map((p: any) => <div key={p.user_id} className="card my-2 text-sm">{p.profiles?.full_name} · {p.qualification} · reg: {p.registration_no}
+        <form action={verifyPractitioner} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.user_id} /><button name="ok" value="1" className="btn btn-ok btn-sm">Verify</button><button name="ok" value="0" className="btn btn-danger btn-sm">Reject</button></form></div>)}
+      {!pend?.length && <p className="text-sm muted">None.</p>}
+      <h2 className="section-title">Submitted cases: assign to practitioner</h2>
+      {subs?.map((c) => <form key={c.id} action={assignCase} className="card my-2 flex gap-2 text-sm"><input type="hidden" name="case" value={c.id} /><span>Case {c.id.slice(0, 8)}</span>
+        <select name="practitioner" >{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><button className="btn btn-primary btn-sm">Assign</button></form>)}
+      {!subs?.length && <p className="text-sm muted">None.</p>}
+      <h2 className="section-title">Pending payments</h2>
+      {pays?.map((p: any) => <div key={p.id} className="card my-2 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
+        <form action={reviewPayment} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.id} /><button name="ok" value="1" className="btn btn-ok btn-sm">Verify</button><button name="ok" value="0" className="btn btn-danger btn-sm">Reject</button></form></div>)}
+      {!pays?.length && <p className="text-sm muted">None.</p>}
+      <h2 className="section-title">Admissions to review</h2>
       {adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; return (
-        <div key={a.id} className="my-2 rounded border p-2 text-sm">{a.profiles?.full_name} → {a.courses?.title} · invoice: <b>{inv?.status}</b>
-          <form action={reviewAdmission} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason" className="rounded border p-1 text-slate-900" />
-            <button name="ok" value="1" className="rounded bg-green-600 px-2 text-white">Approve</button><button name="ok" value="0" className="rounded bg-red-600 px-2 text-white">Reject</button></form></div>); })}
-      {!adms?.length && <p className="text-sm text-slate-500">None.</p>}
+        <div key={a.id} className="card my-2 text-sm">{a.profiles?.full_name} → {a.courses?.title} · invoice: <b>{inv?.status}</b>
+          <form action={reviewAdmission} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason"  />
+            <button name="ok" value="1" className="btn btn-ok btn-sm">Approve</button><button name="ok" value="0" className="btn btn-danger btn-sm">Reject</button></form></div>); })}
+      {!adms?.length && <p className="text-sm muted">None.</p>}
       <div className="mt-6">
         <F table="colleges" title="Add college (use verified data only)"><input name="name" required placeholder="Name" className={inp} /><input name="division" placeholder="Division" className={inp} /><input name="district" placeholder="District" className={inp} /><input name="address" placeholder="Address" className={inp} /><input name="phone" placeholder="Phone" className={inp} /><input name="email" placeholder="Email" className={inp} /><input name="website" placeholder="Website" className={inp} /><input name="approval_info" placeholder="Approval info (verified)" className={inp} /><textarea name="description" placeholder="Description" className={inp} /></F>
         <F table="courses" title="Add course"><input name="title" required placeholder="Title" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className={inp} /><select name="college_id" className={inp}><option value="">No college</option>{colleges?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></F>

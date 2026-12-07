@@ -2,7 +2,7 @@
 import { useState } from "react";
 export default function PayOnline({ invoice }: { invoice: string }) {
   const [msg, setMsg] = useState("");
-  return (<div className="mt-2"><button className="rounded border px-3 py-1" onClick={async () => {
+  return (<div className="mt-2"><button className="btn btn-ghost btn-sm" onClick={async () => {
     const r = await fetch("/api/pay/init", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invoice }) });
     const j = await r.json(); if (j.url) window.location.href = j.url; else setMsg(j.error ?? "Failed");
   }}>Pay online (SSLCommerz)</button>{msg && <span className="ml-2 text-xs text-red-600">{msg}</span>}</div>);

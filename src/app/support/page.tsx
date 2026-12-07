@@ -10,7 +10,7 @@ export default async function Page() {
   if (!user) redirect("/login");
   const { data: staff } = await supabase.rpc("is_admin");
   const { data } = await supabase.from("support_tickets").select("*").order("created_at", { ascending: false });
-  return (<Shell title="Support"><form action={open} className="mb-4 grid gap-2"><input name="subject" required placeholder="Subject" className={inp} /><textarea name="body" required placeholder="Describe your problem" className={inp} /><button className="rounded bg-brand p-2 text-white">Open ticket</button></form>
-    {data?.map((t) => <div key={t.id} className="my-2 rounded border p-3 text-sm"><b>{t.subject}</b> · {t.status}<p>{t.body}</p>{t.reply && <p className="mt-1 text-green-700">Reply: {t.reply}</p>}
-      {staff && t.status === "open" && <form action={reply} className="mt-1 flex gap-2"><input type="hidden" name="id" value={t.id} /><input name="reply" required className={inp} /><button className="rounded bg-brand px-3 text-white">Reply</button></form>}</div>)}</Shell>);
+  return (<Shell title="Support"><form action={open} className="mb-4 grid gap-2"><input name="subject" required placeholder="Subject" className={inp} /><textarea name="body" required placeholder="Describe your problem" className={inp} /><button className="btn btn-primary">Open ticket</button></form>
+    {data?.map((t) => <div key={t.id} className="card my-2 text-sm"><b>{t.subject}</b> · {t.status}<p>{t.body}</p>{t.reply && <p className="mt-1 text-green-700">Reply: {t.reply}</p>}
+      {staff && t.status === "open" && <form action={reply} className="mt-1 flex gap-2"><input type="hidden" name="id" value={t.id} /><input name="reply" required className={inp} /><button className="btn btn-primary">Reply</button></form>}</div>)}</Shell>);
 }

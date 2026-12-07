@@ -29,13 +29,13 @@ export default async function Page() {
       {!me ? (
         <form action={apply} className="grid gap-2"><p className="text-sm">Submit your qualification. You are shown as verified only after admin verification.</p>
           <input name="qualification" required placeholder="Qualification" className={inp} /><input name="registration_no" placeholder="Registration no." className={inp} /><textarea name="bio" placeholder="Bio" className={inp} />
-          <button className="rounded bg-brand p-2 text-white">Submit for verification</button></form>
+          <button className="btn btn-primary">Submit for verification</button></form>
       ) : <p className="mb-3 text-sm">Status: <b>{me.verification_status}</b></p>}
-      {ok && (<><h2 className="font-semibold">Assigned cases</h2>
-        {(cases as any[])?.map((c) => (<details key={c.id} className="my-2 rounded border p-2 text-sm"><summary>Case {c.id.slice(0, 8)} · {c.submitted_at && new Date(c.submitted_at).toLocaleDateString()}</summary>
+      {ok && (<><h2 className="section-title">Assigned cases</h2>
+        {(cases as any[])?.map((c) => (<details key={c.id} className="card my-2 text-sm"><summary>Case {c.id.slice(0, 8)} · {c.submitted_at && new Date(c.submitted_at).toLocaleDateString()}</summary>
           <ul className="mt-2">{c.questionnaire_snapshot?.map((q: any) => <li key={q.id}>{q.label_bn}: {JSON.stringify(q.answer)}</li>)}</ul>
           {c.practitioner_reviews?.map((r: any, i: number) => <p key={i} className="mt-1 text-xs">Note: {r.note}</p>)}
-          <form action={addNote} className="mt-2 flex gap-2"><input type="hidden" name="case" value={c.id} /><input name="note" required placeholder="Clinical note" className={inp} /><button className="rounded bg-brand px-3 text-white">Add</button></form></details>))}
-        {!(cases as any[])?.length && <p className="text-sm text-slate-500">No assigned cases.</p>}</>)}
+          <form action={addNote} className="mt-2 flex gap-2"><input type="hidden" name="case" value={c.id} /><input name="note" required placeholder="Clinical note" className={inp} /><button className="btn btn-primary">Add</button></form></details>))}
+        {!(cases as any[])?.length && <p className="text-sm muted">No assigned cases.</p>}</>)}
     </Shell>);
 }

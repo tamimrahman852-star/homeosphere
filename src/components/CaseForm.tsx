@@ -20,27 +20,27 @@ export default function CaseForm({ questions, options, rules, initial, action }:
     }} className="space-y-4">
       <input type="hidden" name="answers" value={JSON.stringify(a)} />
       <input type="hidden" name="mode" value={mode} />
-      <div className="h-2 rounded bg-slate-200"><div className="h-2 rounded bg-brand" style={{ width: `${visible.length ? (done / visible.length) * 100 : 0}%` }} /></div>
-      {emergency && <p className="rounded bg-red-50 p-3 text-red-700">Emergency warning: please contact emergency medical services or the nearest hospital immediately.</p>}
+      <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-2 rounded-full bg-brand" style={{ width: `${visible.length ? (done / visible.length) * 100 : 0}%` }} /></div>
+      {emergency && <p className="alert alert-error">Emergency warning: please contact emergency medical services or the nearest hospital immediately.</p>}
       {visible.map((q) => {
         const opts = options.filter((o) => o.question_id === q.id);
         const head = q.category !== last ? (last = q.category) : null;
         return (
           <div key={q.id}>
-            {head && <h3 className="mt-4 border-b pb-1 font-semibold text-brand">{head}</h3>}
+            {head && <h3 className="section-title">{head}</h3>}
             <label className="mt-2 block text-sm font-medium">{q.label_bn}{q.label_en ? ` / ${q.label_en}` : ""}{q.is_required && " *"}</label>
-            {q.type === "single_choice" && <select className="w-full rounded border p-2 text-slate-900" value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)}><option value="">—</option>{opts.map((o) => <option key={o.value} value={o.value}>{o.label_bn}</option>)}</select>}
-            {q.type === "yes_no" && <select className="w-full rounded border p-2 text-slate-900" value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)}><option value="">—</option><option value="yes">হ্যাঁ / Yes</option><option value="no">না / No</option></select>}
+            {q.type === "single_choice" && <select  value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)}><option value="">—</option>{opts.map((o) => <option key={o.value} value={o.value}>{o.label_bn}</option>)}</select>}
+            {q.type === "yes_no" && <select  value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)}><option value="">—</option><option value="yes">হ্যাঁ / Yes</option><option value="no">না / No</option></select>}
             {q.type === "multiple_choice" && opts.map((o) => { const cur = (a[q.id] as string[]) ?? []; return <label key={o.value} className="mr-3 inline-flex items-center gap-1 text-sm"><input type="checkbox" checked={cur.includes(o.value)} onChange={(e) => set(q.id, e.target.checked ? [...cur, o.value] : cur.filter((x) => x !== o.value))} />{o.label_bn}</label>; })}
-            {["text", "number", "date"].includes(q.type) && <input type={q.type} className="w-full rounded border p-2 text-slate-900" value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)} />}
+            {["text", "number", "date"].includes(q.type) && <input type={q.type}  value={(a[q.id] as string) ?? ""} onChange={(e) => set(q.id, e.target.value)} />}
             {q.type === "rating" && <input type="range" min={1} max={10} value={Number(a[q.id] ?? 5)} onChange={(e) => set(q.id, Number(e.target.value))} />}
           </div>
         );
       })}
-      {!questions.length && <p className="text-sm text-slate-500">No active questions yet.</p>}
+      {!questions.length && <p className="text-sm muted">No active questions yet.</p>}
       <div className="flex gap-3 pt-4">
-        <button onClick={() => setMode("draft")} className="rounded border px-4 py-2">Save draft</button>
-        <button onClick={() => setMode("submit")} className="rounded bg-brand px-4 py-2 text-white">Submit for review</button>
+        <button onClick={() => setMode("draft")} className="btn btn-ghost">Save draft</button>
+        <button onClick={() => setMode("submit")} className="btn btn-primary">Submit for review</button>
       </div>
     </form>
   );
