@@ -15,6 +15,8 @@ export default async function Dashboard() {
       </div>
       <div className="mt-6 flex gap-3">
         <Link href="/cases/new" className="rounded bg-brand px-4 py-2 text-white">New / continue case</Link>
+        <Link href="/my/admissions" className="rounded border px-4 py-2">My admissions</Link>
+        {isAdmin && <Link href="/admin" className="rounded bg-accent px-4 py-2 text-white">Admin</Link>}
         {isAdmin && <Link href="/admin/questions" className="rounded bg-accent px-4 py-2 text-white">Question Builder</Link>}
       </div>
       <h2 className="mt-8 font-semibold">My cases</h2>
