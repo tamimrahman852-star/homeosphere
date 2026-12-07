@@ -10,6 +10,11 @@ export default async function Dashboard() {
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
   const { data: cases } = await supabase.from("patient_cases").select("id,status,created_at").order("created_at", { ascending: false });
   const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isSuper } = await supabase.rpc("has_role", { role_code: "super_admin" });
+  const { data: isFinance } = await supabase.rpc("can_finance");
+  const { data: duty } = await supabase.from("staff_duties").select("duties").eq("user_id", user!.id).maybeSingle();
+  const adminCards: [string, string, string][] = isAdmin ? [...A] : isFinance ? [["/admin/settings", "Finance", "Payments & refunds"]] : [];
+  if (isSuper) adminCards.unshift(["/admin/staff", "Staff", "Admins & duties"]);
   return (
     <Frame wide>
       <div className="fade-up">
@@ -26,9 +31,10 @@ export default async function Dashboard() {
         <div className="grid-auto">
           {T.map(([h, l, d]) => <Link key={h} href={h} className="card card-hover block"><b className="block">{l}</b><span className="muted text-sm">{d}</span></Link>)}
         </div>
-        {!!isAdmin && <><h2 className="section-title">Administration</h2>
+        {duty && <div className="card mt-6 text-sm"><b className="block">আপনার দায়িত্ব</b><p className="whitespace-pre-line">{duty.duties}</p></div>}
+        {adminCards.length > 0 && <><h2 className="section-title">Administration</h2>
         <div className="grid-auto">
-          {A.map(([h, l, d]) => <Link key={h} href={h} className="card card-hover block border-gold/40"><b className="block">{l}</b><span className="muted text-sm">{d}</span></Link>)}
+          {adminCards.map(([h, l, d]) => <Link key={h} href={h} className="card card-hover block border-gold/40"><b className="block">{l}</b><span className="muted text-sm">{d}</span></Link>)}
         </div></>}
         <h2 className="section-title">My cases</h2>
         <ul className="space-y-3">

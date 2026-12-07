@@ -8,7 +8,9 @@ export default async function Page() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: staff } = await supabase.rpc("is_admin");
+  const { data: adm } = await supabase.rpc("is_admin");
+  const { data: sup } = await supabase.rpc("has_role", { role_code: "support_staff" });
+  const staff = adm || sup;
   const { data } = await supabase.from("support_tickets").select("*").order("created_at", { ascending: false });
   return (<Shell title="Support"><form action={open} className="mb-4 grid gap-2"><input name="subject" required placeholder="Subject" className={inp} /><textarea name="body" required placeholder="Describe your problem" className={inp} /><button className="btn btn-primary">Open ticket</button></form>
     {data?.map((t) => <div key={t.id} className="card my-2 text-sm"><b>{t.subject}</b> · {t.status}<p>{t.body}</p>{t.reply && <p className="mt-1 text-green-700">Reply: {t.reply}</p>}
