@@ -13,8 +13,15 @@ export default async function Dashboard() {
         <h1 className="text-2xl font-semibold text-brand">Welcome, {profile?.full_name ?? user!.email}</h1>
         <form action="/auth/signout" method="post"><button className="rounded border px-3 py-1 text-sm">Logout</button></form>
       </div>
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/cases/new" className="rounded bg-brand px-4 py-2 text-white">New / continue case</Link>
+        <Link href="/learn" className="rounded border px-4 py-2">Learning</Link>
+        <Link href="/teacher" className="rounded border px-4 py-2">Teacher</Link>
+        <Link href="/documents" className="rounded border px-4 py-2">Documents</Link>
+        <Link href="/notifications" className="rounded border px-4 py-2">Notifications</Link>
+        <Link href="/support" className="rounded border px-4 py-2">Support</Link>
+        <Link href="/repertory" className="rounded border px-4 py-2">Repertory</Link>
+        {isAdmin && <Link href="/admin/analytics" className="rounded border px-4 py-2">Analytics</Link>}
         <Link href="/appointments" className="rounded border px-4 py-2">Appointments</Link>
         <Link href="/practitioner" className="rounded border px-4 py-2">Practitioner</Link>
         <Link href="/my/admissions" className="rounded border px-4 py-2">My admissions</Link>
