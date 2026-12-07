@@ -15,12 +15,16 @@ export default async function Dashboard() {
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/cases/new" className="rounded bg-brand px-4 py-2 text-white">New / continue case</Link>
+        <Link href="/profile" className="rounded border px-4 py-2">Profile</Link>
+        <Link href="/followups" className="rounded border px-4 py-2">Follow-ups</Link>
         <Link href="/learn" className="rounded border px-4 py-2">Learning</Link>
         <Link href="/teacher" className="rounded border px-4 py-2">Teacher</Link>
         <Link href="/documents" className="rounded border px-4 py-2">Documents</Link>
         <Link href="/notifications" className="rounded border px-4 py-2">Notifications</Link>
         <Link href="/support" className="rounded border px-4 py-2">Support</Link>
         <Link href="/repertory" className="rounded border px-4 py-2">Repertory</Link>
+        {isAdmin && <Link href="/admin/rules" className="rounded border px-4 py-2">Rules</Link>}
+        {isAdmin && <Link href="/admin/settings" className="rounded border px-4 py-2">Settings</Link>}
         {isAdmin && <Link href="/admin/analytics" className="rounded border px-4 py-2">Analytics</Link>}
         <Link href="/appointments" className="rounded border px-4 py-2">Appointments</Link>
         <Link href="/practitioner" className="rounded border px-4 py-2">Practitioner</Link>
@@ -30,7 +34,7 @@ export default async function Dashboard() {
       </div>
       <h2 className="mt-8 font-semibold">My cases</h2>
       <ul className="mt-2 space-y-2">
-        {(cases ?? []).map((c) => <li key={c.id} className="rounded border p-3 text-sm">{new Date(c.created_at).toLocaleString()} — <b>{c.status}</b></li>)}
+        {(cases ?? []).map((c) => <li key={c.id} className="rounded border p-3 text-sm">{new Date(c.created_at).toLocaleString()} — <b>{c.status}</b> {c.status !== "draft" && <Link className="ml-2 text-accent underline" href={`/cases/${c.id}`}>View / print</Link>}</li>)}
         {!cases?.length && <li className="text-sm text-slate-500">No cases yet.</li>}
       </ul>
     </main>

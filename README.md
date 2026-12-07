@@ -10,7 +10,10 @@ College directory with search, courses, notices, legal/FAQ pages, course applica
 ## Also working (migration 0008)
 LMS (lessons, progress, assignments, grading, auto-scored objective exams with hidden answer keys, certificates), teacher dashboard (/teacher), notifications (auto on payment/admission change), support tickets, private medical document upload (PDF/JPG/PNG, 5MB), repertory reference module with source/licence tracking (admin supplies content), analytics + audit log (/admin/analytics, assign teachers there), dark-mode toggle.
 
-## Not built yet
-Automatic payment gateways (bKash/Nagad/SSLCommerz need merchant credentials), email/SMS sending, S3/CloudFront (Supabase Storage is used instead), Bengali/English UI switch, patient profile/history/medication tables, follow-ups, case print view, question-rule editor UI, refunds, per-college admin portal, website content CMS.
+## Also working (migration 0009)
+Patient profile, medical history, medications, allergies, follow-ups, printable case summary (/cases/[id]), data export/deletion requests, conditional-rule editor (/admin/rules), website settings, refund records (/admin/settings), Bengali/English nav switch, SSLCommerz checkout + server-side validated IPN (needs credentials, written but UNTESTED against the live gateway), email util (SMTP).
 
-Apply migrations 0001..0008 in order. This platform does not diagnose or prescribe.
+## Not built yet
+bKash and Nagad automatic APIs (need approved merchant credentials), SMS sending, S3/CloudFront (Supabase Storage is used), full Bengali translation of every page, college-admin portal, drag-and-drop question ordering, per-feature automated tests.
+
+Apply migrations 0001..0009 in order. This platform does not diagnose or prescribe.

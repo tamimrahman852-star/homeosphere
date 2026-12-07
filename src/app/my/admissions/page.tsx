@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Shell, inp } from "@/components/Shell";
+import PayOnline from "@/components/PayOnline";
 export const dynamic = "force-dynamic";
 async function pay(fd: FormData) {
   "use server";
@@ -31,10 +32,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <p>Invoice ৳{inv?.amount}: <b>{inv?.status}</b></p>
           {mine.map((p, i) => <p key={i} className="text-xs">{p.method} {p.transaction_id}: {p.status}</p>)}
           {inv?.status === "unpaid" && !pending && (
-            <form action={pay} className="mt-2 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
+            <><PayOnline invoice={inv.id} /><form action={pay} className="mt-2 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
               <select name="method" className={inp}><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank transfer</option><option value="other">Other</option></select>
               <input name="sender" required placeholder="Sender number / account" className={inp} /><input name="txn" required placeholder="Transaction ID" className={inp} />
-              <button className="rounded bg-brand p-2 text-white">Submit payment for verification</button></form>)}
+              <button className="rounded bg-brand p-2 text-white">Submit payment for verification</button></form></>)}
           {pending && <p className="mt-1 text-amber-600">Payment awaiting verification.</p>}</div>); })}
         {!adms?.length && <p className="text-slate-500">No applications yet.</p>}</div>
       {!!groups?.length && <><h2 className="mt-6 font-semibold">WhatsApp class groups</h2>
