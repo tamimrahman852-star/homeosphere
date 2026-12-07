@@ -4,8 +4,8 @@ Next.js 15 + TypeScript + Tailwind + Supabase.
 ## Working now
 Register/login/logout (Supabase Auth), patient dashboard, DB-driven case-taking form (conditional rules, required checks, draft/resume, submit with snapshot, emergency-option warning), admin Question Builder (add/disable questions), RLS on all tables.
 
-## Also working (migrations 0005-0006)
-College directory with search, courses, notices, legal/FAQ pages, course application -> invoice -> manual payment (bKash/Nagad/bank, duplicate transaction IDs rejected) -> admin verify -> admin approve (requires verified payment) -> enrollment -> gated WhatsApp invite with access log. Admin page at /admin. Apply migrations 0001..0006.
+## Also working (migrations 0005-0007: also practitioner verification, case assignment, notes, appointments)
+College directory with search, courses, notices, legal/FAQ pages, course application -> invoice -> manual payment (bKash/Nagad/bank, duplicate transaction IDs rejected) -> admin verify -> admin approve (requires verified payment) -> enrollment -> gated WhatsApp invite with access log. Admin page at /admin. Apply migrations 0001..0007.
 
 ## Not built yet
 Practitioner review, appointments, uploads, repertory module, LMS/exams/certificates, automatic payment gateways, notifications, analytics/audit logs, rule editor UI, dark-mode toggle, Bengali/English UI switch.

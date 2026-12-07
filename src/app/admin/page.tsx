@@ -23,6 +23,18 @@ async function addRow(fd: FormData) {
   const { error } = await supabase.from(t).insert(rows[t]);
   redirect("/admin" + (error ? "?error=" + encodeURIComponent(error.message) : ""));
 }
+async function verifyPractitioner(fd: FormData) {
+  "use server";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("verify_practitioner", { p_user: String(fd.get("id")), p_ok: fd.get("ok") === "1" });
+  redirect("/admin" + (error ? "?error=" + encodeURIComponent(error.message) : ""));
+}
+async function assignCase(fd: FormData) {
+  "use server";
+  const supabase = await guard();
+  const { error } = await supabase.from("case_assignments").insert({ case_id: String(fd.get("case")), practitioner_id: String(fd.get("practitioner")) });
+  redirect("/admin" + (error ? "?error=" + encodeURIComponent(error.message) : ""));
+}
 async function reviewPayment(fd: FormData) {
   "use server";
   const supabase = await createClient();
@@ -38,6 +50,9 @@ async function reviewAdmission(fd: FormData) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const supabase = await guard();
+  const { data: pend } = await supabase.from("practitioner_profiles").select("user_id,qualification,registration_no,profiles(full_name)").eq("verification_status", "pending");
+  const { data: subs } = await supabase.from("patient_cases").select("id,submitted_at").eq("status", "submitted").order("submitted_at");
+  const { data: vps } = await supabase.from("practitioner_profiles").select("user_id,profiles(full_name)").eq("verification_status", "verified");
   const [{ data: colleges }, { data: courses }, { data: pays }, { data: adms }, { data: logs }] = await Promise.all([
     supabase.from("colleges").select("id,name"), supabase.from("courses").select("id,title"),
     supabase.from("payments").select("id,method,sender_number,transaction_id,amount,profiles(full_name)").eq("status", "pending"),
@@ -50,7 +65,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <Shell title="Admin">
       <p className="mb-3 text-sm"><a className="text-accent underline" href="/admin/questions">Question Builder</a> · Invite accesses logged: {(logs as any)?.length ?? 0}</p>
       {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <h2 className="font-semibold">Pending payments</h2>
+      <h2 className="font-semibold">Practitioners awaiting verification (check documents yourself first)</h2>
+      {pend?.map((p: any) => <div key={p.user_id} className="my-2 rounded border p-2 text-sm">{p.profiles?.full_name} · {p.qualification} · reg: {p.registration_no}
+        <form action={verifyPractitioner} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.user_id} /><button name="ok" value="1" className="rounded bg-green-600 px-2 text-white">Verify</button><button name="ok" value="0" className="rounded bg-red-600 px-2 text-white">Reject</button></form></div>)}
+      {!pend?.length && <p className="text-sm text-slate-500">None.</p>}
+      <h2 className="mt-4 font-semibold">Submitted cases: assign to practitioner</h2>
+      {subs?.map((c) => <form key={c.id} action={assignCase} className="my-2 flex gap-2 rounded border p-2 text-sm"><input type="hidden" name="case" value={c.id} /><span>Case {c.id.slice(0, 8)}</span>
+        <select name="practitioner" className="rounded border text-slate-900">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><button className="rounded bg-brand px-2 text-white">Assign</button></form>)}
+      {!subs?.length && <p className="text-sm text-slate-500">None.</p>}
+      <h2 className="mt-4 font-semibold">Pending payments</h2>
       {pays?.map((p: any) => <div key={p.id} className="my-2 rounded border p-2 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
         <form action={reviewPayment} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.id} /><button name="ok" value="1" className="rounded bg-green-600 px-2 text-white">Verify</button><button name="ok" value="0" className="rounded bg-red-600 px-2 text-white">Reject</button></form></div>)}
       {!pays?.length && <p className="text-sm text-slate-500">None.</p>}

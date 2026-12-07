@@ -3,7 +3,7 @@ export function Shell({ title, children }: { title: string; children: React.Reac
   return (
     <main className="mx-auto max-w-3xl p-6">
       <nav className="mb-4 flex flex-wrap gap-3 text-sm text-accent">
-        {[["/", "Home"], ["/colleges", "Colleges"], ["/courses", "Courses"], ["/notices", "Notices"], ["/dashboard", "Dashboard"]].map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
+        {[["/", "Home"], ["/colleges", "Colleges"], ["/courses", "Courses"], ["/notices", "Notices"], ["/practitioners", "Practitioners"], ["/dashboard", "Dashboard"]].map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
       </nav>
       <h1 className="mb-4 text-2xl font-semibold text-brand">{title}</h1>
       {children}
