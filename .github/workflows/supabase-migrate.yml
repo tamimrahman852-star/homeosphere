@@ -5,6 +5,9 @@ on:
     paths: ["supabase/migrations/**"]
   workflow_dispatch:
     inputs:
+      run_sql:
+        description: "Run this SQL via psql and post the output (diagnostics)"
+        required: false
       diagnose:
         description: "Post list of existing tables + migration history as an issue (no changes made)"
         required: false
@@ -28,12 +31,25 @@ jobs:
       MARK: ${{ inputs.mark_applied_up_to }}
       REVERT: ${{ inputs.revert_versions }}
       DIAG: ${{ inputs.diagnose }}
+      RUNSQL: ${{ inputs.run_sql }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: 2.40.7
+      - name: Run SQL (optional)
+        if: ${{ inputs.run_sql != '' }}
+        run: |
+          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" > /dev/null 2>&1
+          HOST=$(cat supabase/.temp/pooler-url | sed -E "s#.*@([^:/]+).*#\1#")
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          OUT=$(psql "host=$HOST port=5432 user=postgres.$PROJECT_REF dbname=postgres sslmode=require" -At -c "$RUNSQL" 2>&1 | tr '\n' ' ')
+          i=0
+          for chunk in $(echo "$OUT" | fold -w 120 | head -8 | tr ' ' '_'); do
+            i=$((i+1))
+            gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=success -f context="sql-$i" -f description="$chunk" || true
+          done
       - name: Diagnose (optional)
         if: ${{ inputs.diagnose != '' }}
         run: |
@@ -50,7 +66,7 @@ jobs:
             gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=success -f context="diag-$i" -f description="$chunk" || true
           done
       - name: Link, repair (optional), push
-        if: ${{ inputs.diagnose == '' }}
+        if: ${{ inputs.diagnose == '' && inputs.run_sql == '' }}
         run: |
           set +e
           {

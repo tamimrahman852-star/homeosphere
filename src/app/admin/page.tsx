@@ -17,7 +17,7 @@ async function addRow(fd: FormData) {
   const t = String(fd.get("table"));
   const rows: Record<string, any> = {
     colleges: { name: s(fd, "name"), district: s(fd, "district"), division: s(fd, "division"), address: s(fd, "address"), phone: s(fd, "phone"), email: s(fd, "email"), website: s(fd, "website"), description: s(fd, "description"), approval_info: s(fd, "approval_info"), is_published: true },
-    courses: { title: s(fd, "title"), description: s(fd, "description"), fee: Number(fd.get("fee") || 0), college_id: s(fd, "college_id"), is_published: true },
+    courses: { title: s(fd, "title"), description: s(fd, "description"), fee: Number(fd.get("fee") || 0), is_published: true },
     notices: { title: s(fd, "title"), body: s(fd, "body") },
     whatsapp_groups: { course_id: s(fd, "course_id"), name: s(fd, "name"), description: s(fd, "description"), invite_link: s(fd, "invite_link") },
   };
@@ -58,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const [{ data: colleges }, { data: courses }, { data: pays }, { data: adms }, { count: logCount }] = await Promise.all([
     supabase.from("colleges").select("id,name"), supabase.from("courses").select("id,title"),
     supabase.from("payments").select("id,method,sender_number,transaction_id,amount,profiles!user_id(full_name)").eq("status", "pending"),
-    supabase.from("admissions").select("id,status,courses(title),profiles(full_name),invoices(status)").eq("status", "submitted"),
+    supabase.from("admissions").select("id,status,name_en,college_name,dhms_year,whatsapp,class_930,note,courses(title),profiles(full_name),invoices(status)").eq("status", "submitted"),
     supabase.from("invite_access_logs").select("id", { count: "exact", head: true }),
   ]);
   const F = ({ table, title, children }: { table: string; title: string; children: React.ReactNode }) => (
@@ -78,13 +78,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       {!pays?.length && <p className="text-sm text-slate-500">None.</p>}
       <h2 className="mt-4 font-semibold">Admissions to review</h2>
       {adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; return (
-        <div key={a.id} className="my-2 card !p-3 text-sm">{a.profiles?.full_name} → {a.courses?.title} · invoice: <b>{inv?.status}</b>
+        <div key={a.id} className="my-2 card !p-3 text-sm"><b>{a.name_en ?? a.profiles?.full_name}</b> → {a.courses?.title} · invoice: <b>{inv?.status}</b><p className="text-xs text-slate-500">College: {a.college_name ?? "-"} · Year: {a.dhms_year ?? "-"} · WhatsApp: {a.whatsapp ?? "-"} · 9:30pm class: {a.class_930 === null ? "-" : a.class_930 ? "Yes" : "No"}{a.note ? ` · Note: ${a.note}` : ""}</p>
           <form action={reviewAdmission} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason" className="field !w-auto !py-1" />
             <SubmitButton name="ok" value="1" className="btn !from-green-600 !to-green-700 !px-3 !py-1">Approve</SubmitButton><SubmitButton name="ok" value="0" className="btn !from-red-600 !to-red-700 !px-3 !py-1">Reject</SubmitButton></form></div>); })}
       {!adms?.length && <p className="text-sm text-slate-500">None.</p>}
       <div className="mt-6">
         <F table="colleges" title="Add college (use verified data only)"><input name="name" required placeholder="Name" className={inp} /><input name="division" placeholder="Division" className={inp} /><input name="district" placeholder="District" className={inp} /><input name="address" placeholder="Address" className={inp} /><input name="phone" placeholder="Phone" className={inp} /><input name="email" placeholder="Email" className={inp} /><input name="website" placeholder="Website" className={inp} /><input name="approval_info" placeholder="Approval info (verified)" className={inp} /><textarea name="description" placeholder="Description" className={inp} /></F>
-        <F table="courses" title="Add course"><input name="title" required placeholder="Title" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className={inp} /><select name="college_id" className={inp}><option value="">No college</option>{colleges?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></F>
+        <F table="courses" title="Add course"><input name="title" required placeholder="Title" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className={inp} /></F>
         <F table="notices" title="Add notice"><input name="title" required placeholder="Title" className={inp} /><textarea name="body" placeholder="Body" className={inp} /></F>
         <F table="whatsapp_groups" title="Add WhatsApp group (link visible only to enrolled students)"><select name="course_id" required className={inp}>{courses?.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select><input name="name" required placeholder="Group name" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="invite_link" required placeholder="https://chat.whatsapp.com/..." className={inp} /></F>
       </div>
