@@ -38,7 +38,8 @@ jobs:
         if: ${{ inputs.diagnose != '' }}
         run: |
           supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" > /dev/null 2>&1
-          URL=$(cat supabase/.temp/pooler-url)
+          HOST=$(cat supabase/.temp/pooler-url | sed -E "s#.*@([^:/]+).*#\1#")
+          URL="host=$HOST port=5432 user=postgres.$PROJECT_REF dbname=postgres sslmode=require"
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           T=$(psql "$URL" -Atc "select string_agg(table_name, ',' order by table_name) from information_schema.tables where table_schema='public'" 2>&1 | tr -d '\n')
           M=$(psql "$URL" -Atc "select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations" 2>&1 | tr -d '\n')
