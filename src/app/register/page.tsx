@@ -26,7 +26,7 @@ export default async function Register() {
     <Shell>
       <div className="mx-auto max-w-md"><div className="card !p-8">
         <h1 className="text-2xl font-bold">Create account / নিবন্ধন</h1>
-        <p className="mb-6 mt-1 text-sm text-slate-500">Patients and students register here.</p>
+        <p className="mb-6 mt-1 text-sm text-slate-500">Everyone registers here first. Teachers and practitioners then apply from their dashboard and wait for admin approval.</p>
         <form action={register} className="space-y-3">
           <input name="full_name" required placeholder="Full name" className="field" />
           <input name="email" type="email" required autoComplete="email" placeholder="Email" className="field" />

@@ -33,11 +33,12 @@ export default async function Dashboard() {
   ];
   const staff: T[] = [
     { href: "/practitioner", label: "Practitioner", desc: "Apply, verification, case review", icon: Stethoscope },
-    { href: "/teacher", label: "Teacher", desc: "Lessons, grading, certificates", icon: Presentation },
+    { href: "/teacher", label: "Teacher", desc: "Apply or open teacher portal", icon: Presentation },
     { href: "/college", label: "College admin", desc: "Manage your college", icon: Building2 },
   ];
   const admin: T[] = [
     { href: "/admin", label: "Admin", desc: "Payments, admissions, content", icon: ShieldCheck },
+    { href: "/admin/applications", label: "Applications", desc: "Approve teachers & practitioners", icon: Stethoscope },
     { href: "/admin/questions", label: "Question builder", desc: "Case-taking questions", icon: ClipboardList },
     { href: "/admin/rules", label: "Rules", desc: "Conditional logic", icon: ListChecks },
     { href: "/admin/analytics", label: "Analytics", desc: "Stats and audit log", icon: BarChart3 },
@@ -51,7 +52,7 @@ export default async function Dashboard() {
         <div><p className="text-sm text-slate-500">Welcome back</p><h1 className="text-3xl font-bold">{profile?.full_name ?? user!.email}</h1></div>
         <form action="/auth/signout" method="post"><SubmitButton className="btn-outline">Logout</SubmitButton></form>
       </div>
-      <Section title="Care" items={patient} /><Section title="Learning & admission" items={edu} /><Section title="Professional" items={staff.filter((x) => x.href === "/practitioner" || staffVisible(x.href === "/teacher" ? "teacher" : "college_admin"))} />
+      <Section title="Care" items={patient} /><Section title="Learning & admission" items={edu} /><Section title="Professional" items={staff.filter((x) => x.href !== "/college" || staffVisible("college_admin"))} />
       {duty && <div className="card mt-6 text-sm"><b className="block">আপনার দায়িত্ব</b><p className="whitespace-pre-line">{duty.duties}</p></div>}
       {isAdmin ? <Section title="Administration" items={isSuper ? [{ href: "/admin/staff", label: "Staff", desc: "Admins & duties", icon: ShieldCheck }, ...admin] : admin} /> : isFinance ? <Section title="Finance" items={[{ href: "/admin/settings", label: "Finance", desc: "Payments & refunds", icon: CreditCard }]} /> : null}<Section title="General" items={common} />
       <section className="mt-8"><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Recent cases</h2>

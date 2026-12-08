@@ -3,8 +3,25 @@ import { flash, finish } from "@/lib/flash";
 import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { Shell, inp } from "@/components/Shell";
+import { uploadCredential } from "@/lib/upload";
+import ApplicationStatus from "@/components/ApplicationStatus";
 export const dynamic = "force-dynamic";
 const v = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+async function applyTeacher(fd: FormData) {
+  "use server";
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const up = await uploadCredential(supabase, user.id, fd.get("document"));
+  if (up.error) { await flash("error", up.error); redirect("/teacher"); }
+  const row: Record<string, unknown> = { qualification: v(fd, "qualification"), experience: v(fd, "experience"), subjects: v(fd, "subjects"), status: "pending", rejection_reason: null, updated_at: new Date().toISOString() };
+  if (up.path) row.document_path = up.path;
+  const { data: existing } = await supabase.from("teacher_applications").select("user_id").eq("user_id", user.id).maybeSingle();
+  const { error } = existing ? await supabase.from("teacher_applications").update(row).eq("user_id", user.id) : await supabase.from("teacher_applications").insert({ user_id: user.id, ...row });
+  if (error) { await flash("error", "Could not submit: " + error.message); redirect("/teacher"); }
+  await flash("success", "Application submitted. Status: pending admin review / আবেদন জমা হয়েছে");
+  redirect("/teacher");
+}
 async function add(fd: FormData) {
   "use server";
   const supabase = await createClient();
@@ -44,8 +61,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: app } = await supabase.from("teacher_applications").select("*").eq("user_id", user.id).maybeSingle();
+  const { data: isTeacher } = await supabase.rpc("has_role", { role_code: "teacher" });
+  if (!isTeacher) return (
+    <Shell title="Teacher">
+      {app && <ApplicationStatus status={app.status} reason={app.rejection_reason} label="Teacher" />}
+      {(!app || app.status === "rejected") && (
+        <form action={applyTeacher} className="card grid gap-2"><p className="text-sm">{app ? "Update your details and apply again." : "Apply to become a teacher. An administrator reviews every application."}</p>
+          <input name="qualification" required defaultValue={app?.qualification ?? ""} placeholder="Qualification" className={inp} /><input name="subjects" defaultValue={app?.subjects ?? ""} placeholder="Subjects you can teach" className={inp} /><textarea name="experience" defaultValue={app?.experience ?? ""} placeholder="Teaching experience" className={inp} />
+          <label className="text-xs text-slate-500">Credential document (PDF/JPG/PNG, max 5MB)<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" className="mt-1 block w-full text-sm" /></label>
+          <SubmitButton className="btn w-full">{app ? "Apply again" : "Submit application"}</SubmitButton></form>)}
+    </Shell>);
   const { data: mine } = await supabase.from("course_teachers").select("course_id,courses(title)").eq("teacher_id", user.id);
-  if (!mine?.length) return <Shell title="Teacher"><p className="text-sm">You are not assigned to any course. An admin assigns teachers.</p></Shell>;
+  if (!mine?.length) return <Shell title="Teacher"><ApplicationStatus status="approved" label="Teacher" /><p className="card text-sm">You are an approved teacher. You have not been assigned to a course yet. An administrator will assign your courses.</p></Shell>;
   const ids = mine.map((m) => m.course_id);
   const { data: subs } = await supabase.from("submissions").select("id,body,grade,assignments!inner(title,course_id),profiles(full_name)").in("assignments.course_id", ids);
   const { data: enr } = await supabase.from("enrollments").select("course_id,student_id,profiles(full_name)").in("course_id", ids);

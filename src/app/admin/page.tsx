@@ -65,12 +65,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <form action={addRow} className="mb-4 grid gap-2 card !p-3"><b>{title}</b><input type="hidden" name="table" value={table} />{children}<SubmitButton className="btn w-full">Add</SubmitButton></form>);
   return (
     <Shell title="Admin">
-      <p className="mb-3 text-sm"><a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href="/admin/questions">Question Builder</a> · Invite accesses logged: {logCount ?? 0}</p>
+      <p className="mb-3 text-sm"><a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href="/admin/applications">Teacher &amp; practitioner applications</a> · <a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href="/admin/questions">Question Builder</a> · Invite accesses logged: {logCount ?? 0}</p>
       {error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <h2 className="font-semibold">Practitioners awaiting verification (check documents yourself first)</h2>
-      {pend?.map((p: any) => <div key={p.user_id} className="my-2 card !p-3 text-sm">{p.profiles?.full_name} · {p.qualification} · reg: {p.registration_no}
-        <form action={verifyPractitioner} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.user_id} /><SubmitButton name="ok" value="1" className="btn !from-green-600 !to-green-700 !px-3 !py-1">Verify</SubmitButton><SubmitButton name="ok" value="0" className="btn !from-red-600 !to-red-700 !px-3 !py-1">Reject</SubmitButton></form></div>)}
-      {!pend?.length && <p className="text-sm text-slate-500">None.</p>}
+      
       <h2 className="mt-4 font-semibold">Submitted cases: assign to practitioner</h2>
       {subs?.map((c) => <form key={c.id} action={assignCase} className="my-2 flex gap-2 card !p-3 text-sm"><input type="hidden" name="case" value={c.id} /><span>Case {c.id.slice(0, 8)}</span>
         <select name="practitioner" className="rounded border text-slate-900">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><SubmitButton className="btn !px-3 !py-1">Assign</SubmitButton></form>)}

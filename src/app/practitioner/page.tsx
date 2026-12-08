@@ -3,14 +3,22 @@ import { flash } from "@/lib/flash";
 import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { Shell, inp } from "@/components/Shell";
+import { uploadCredential } from "@/lib/upload";
+import ApplicationStatus from "@/components/ApplicationStatus";
 export const dynamic = "force-dynamic";
 async function apply(fd: FormData) {
   "use server";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  await supabase.from("practitioner_profiles").upsert({ user_id: user.id, qualification: String(fd.get("qualification")), registration_no: String(fd.get("registration_no") || ""), bio: String(fd.get("bio") || "") });
-  await flash("success", "Submitted for verification");
+  const up = await uploadCredential(supabase, user.id, fd.get("document"));
+  if (up.error) { await flash("error", up.error); redirect("/practitioner"); }
+  const row: Record<string, unknown> = { qualification: String(fd.get("qualification")).trim(), registration_no: String(fd.get("registration_no") || "").trim(), bio: String(fd.get("bio") || "").trim(), verification_status: "pending", rejection_reason: null, updated_at: new Date().toISOString() };
+  if (up.path) row.document_path = up.path;
+  const { data: existing } = await supabase.from("practitioner_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+  const { error } = existing ? await supabase.from("practitioner_profiles").update(row).eq("user_id", user.id) : await supabase.from("practitioner_profiles").insert({ user_id: user.id, ...row });
+  if (error) { await flash("error", "Could not submit: " + error.message); redirect("/practitioner"); }
+  await flash("success", "Application submitted. Status: pending admin review / আবেদন জমা হয়েছে");
   redirect("/practitioner");
 }
 async function addNote(fd: FormData) {
@@ -27,14 +35,17 @@ export default async function Page() {
   if (!user) redirect("/login");
   const { data: me } = await supabase.from("practitioner_profiles").select("*").eq("user_id", user.id).maybeSingle();
   const { data: ok } = await supabase.rpc("is_verified_practitioner");
-  const { data: cases } = ok ? await supabase.from("patient_cases").select("id,submitted_at,questionnaire_snapshot,practitioner_reviews(note)").neq("status", "draft") : { data: [] };
+  const { data: asg } = ok ? await supabase.from("case_assignments").select("case_id").eq("practitioner_id", user.id) : { data: [] };
+  const assigned = (asg ?? []).map((a) => a.case_id);
+  const { data: cases } = assigned.length ? await supabase.from("patient_cases").select("id,submitted_at,questionnaire_snapshot,practitioner_reviews(note)").in("id", assigned).neq("status", "draft") : { data: [] };
   return (
     <Shell title="Practitioner Portal">
-      {!me ? (
-        <form action={apply} className="grid gap-2"><p className="text-sm">Submit your qualification. You are shown as verified only after admin verification.</p>
-          <input name="qualification" required placeholder="Qualification" className={inp} /><input name="registration_no" placeholder="Registration no." className={inp} /><textarea name="bio" placeholder="Bio" className={inp} />
-          <SubmitButton className="btn w-full">Submit for verification</SubmitButton></form>
-      ) : <p className="mb-3 text-sm">Status: <b>{me.verification_status}</b></p>}
+      {me && <ApplicationStatus status={me.verification_status} reason={me.rejection_reason} label="Practitioner" />}
+      {(!me || me.verification_status === "rejected") && (
+        <form action={apply} className="card grid gap-2"><p className="text-sm">{me ? "Update your details and apply again." : "Submit your qualification. You are shown as verified only after admin verification."}</p>
+          <input name="qualification" required defaultValue={me?.qualification ?? ""} placeholder="Qualification (e.g. DHMS, BHMS)" className={inp} /><input name="registration_no" defaultValue={me?.registration_no ?? ""} placeholder="Registration no." className={inp} /><textarea name="bio" defaultValue={me?.bio ?? ""} placeholder="Short bio" className={inp} />
+          <label className="text-xs text-slate-500">Credential document (PDF/JPG/PNG, max 5MB)<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" className="mt-1 block w-full text-sm" /></label>
+          <SubmitButton className="btn w-full">{me ? "Apply again" : "Submit for verification"}</SubmitButton></form>)}
       {ok && (<><h2 className="font-semibold">Assigned cases</h2>
         {(cases as any[])?.map((c) => (<details key={c.id} className="my-2 card !p-3 text-sm"><summary>Case {c.id.slice(0, 8)} · {c.submitted_at && new Date(c.submitted_at).toLocaleDateString()}</summary>
           <ul className="mt-2">{c.questionnaire_snapshot?.map((q: any) => <li key={q.id}>{q.label_bn}: {JSON.stringify(q.answer)}</li>)}</ul>
