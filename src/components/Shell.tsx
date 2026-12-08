@@ -1,36 +1,61 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Stethoscope, Home, GraduationCap, Bell, UserRound, LogIn } from "lucide-react";
+import { Stethoscope, Languages } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { config } from "@/lib/config";
-const L: Record<string, [string, string]> = { "/": ["Home", "হোম"], "/colleges": ["Colleges", "কলেজ"], "/courses": ["Courses", "কোর্স"], "/notices": ["Notices", "নোটিশ"], "/practitioners": ["Practitioners", "চিকিৎসক"] };
+import ThemeToggle from "@/components/ThemeToggle";
+import MobileNav, { DesktopNav, BottomNav } from "@/components/MobileNav";
+const L: Record<string, [string, string]> = { "/": ["Home", "হোম"], "/colleges": ["Colleges", "কলেজ"], "/courses": ["Courses", "কোর্স"], "/repertory": ["Repertory", "রেপার্টরি"], "/notices": ["Notices", "নোটিশ"], "/practitioners": ["Practitioners", "চিকিৎসক"] };
 async function setLang(fd: FormData) { "use server"; (await cookies()).set("lang", String(fd.get("l")), { path: "/", maxAge: 31536000 }); }
-export async function Shell({ title, children, wide }: { title?: string; children: React.ReactNode; wide?: boolean }) {
+export async function Shell({ title, subtitle, children, wide }: { title?: string; subtitle?: string; children: React.ReactNode; wide?: boolean }) {
   const bn = (await cookies()).get("lang")?.value !== "en";
   let user: { id: string } | null = null;
   try { user = (await (await createClient()).auth.getUser()).data.user; } catch {}
+  const items = Object.entries(L).map(([h, l]) => [h, bn ? l[1] : l[0]] as [string, string]);
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 font-bold text-teal-800 dark:text-teal-300"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-blue-700 text-white shadow"><Stethoscope size={18} /></span><span className="hidden sm:inline">{config.appName}</span></Link>
-          <nav className="flex flex-1 gap-1 overflow-x-auto text-sm font-medium [scrollbar-width:none]">
-            {Object.entries(L).map(([h, l]) => <Link key={h} href={h} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-slate-600 transition hover:bg-teal-50 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-slate-800">{bn ? l[1] : l[0]}</Link>)}
-          </nav>
-          <form action={setLang}><input type="hidden" name="l" value={bn ? "en" : "bn"} /><button className="btn-outline !px-3 !py-1 text-xs">{bn ? "EN" : "বাং"}</button></form>
-          {user ? <><Link href="/dashboard" className="btn !hidden !py-1.5 sm:!inline-flex">{bn ? "ড্যাশবোর্ড" : "Dashboard"}</Link><form action="/auth/signout" method="post" className="hidden sm:block"><button className="btn-outline !py-1.5">{bn ? "লগআউট" : "Logout"}</button></form></> : <><Link href="/login" className="btn-outline !hidden !py-1.5 sm:!inline-flex">{bn ? "লগইন" : "Login"}</Link><Link href="/register" className="btn !hidden !py-1.5 sm:!inline-flex">{bn ? "নিবন্ধন" : "Register"}</Link></>}
+    <div className="flex min-h-[100dvh] flex-col">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/80 print:hidden">
+        <div className="mx-auto flex h-[var(--header-h)] max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 font-bold text-slate-900 dark:text-white">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-500 via-teal-700 to-blue-800 text-white shadow-md shadow-teal-900/25 ring-1 ring-white/20"><Stethoscope size={18} /></span>
+            <span className="truncate text-[17px] tracking-tight">{config.appName}</span>
+          </Link>
+          <div className="flex flex-1 justify-center"><DesktopNav items={items} /></div>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <form action={setLang}><input type="hidden" name="l" value={bn ? "en" : "bn"} /><button aria-label="Change language" className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white/70 px-2.5 text-xs font-bold text-slate-700 transition hover:border-teal-500 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"><Languages size={14} className="hidden sm:block" />{bn ? "EN" : "বাং"}</button></form>
+            <ThemeToggle />
+            {user
+              ? <><Link href="/dashboard" className="btn btn-sm !hidden sm:!inline-flex">{bn ? "ড্যাশবোর্ড" : "Dashboard"}</Link><form action="/auth/signout" method="post" className="hidden lg:block"><button className="btn-outline btn-sm">{bn ? "লগআউট" : "Logout"}</button></form></>
+              : <><Link href="/login" className="btn-outline btn-sm !hidden sm:!inline-flex">{bn ? "লগইন" : "Login"}</Link><Link href="/register" className="btn btn-sm !hidden sm:!inline-flex">{bn ? "নিবন্ধন" : "Register"}</Link></>}
+            <MobileNav items={items} user={!!user} bn={bn} />
+          </div>
         </div>
       </header>
-      <main className={`mx-auto w-full flex-1 px-4 py-8 pb-24 sm:pb-8 ${wide ? "max-w-5xl" : "max-w-3xl"}`}>
-        {title && <h1 className="mb-6 bg-gradient-to-r from-teal-800 to-blue-700 bg-clip-text text-3xl font-bold tracking-tight text-transparent dark:from-teal-300 dark:to-blue-300">{title}</h1>}
+      <main className={`fade-up mx-auto w-full flex-1 px-4 pb-[calc(var(--bottom-nav-h)+2rem)] pt-6 sm:px-6 sm:pb-12 sm:pt-10 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>
+        {title && (
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-gradient text-[1.75rem] font-bold leading-tight sm:text-4xl">{title}</h1>
+            {subtitle && <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 sm:text-base">{subtitle}</p>}
+            <div className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-teal-500 to-blue-600" />
+          </div>
+        )}
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-950/95">
-        {[["/", Home, bn ? "হোম" : "Home"], ["/courses", GraduationCap, bn ? "কোর্স" : "Courses"], ["/notices", Bell, bn ? "নোটিশ" : "Notices"], user ? ["/dashboard", UserRound, bn ? "ড্যাশবোর্ড" : "Account"] : ["/login", LogIn, bn ? "লগইন" : "Login"]].map(([h, I, l]: any) => <Link key={h} href={h} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-slate-600 dark:text-slate-300"><I size={20} />{l}</Link>)}
-      </nav>
-      <footer className="border-t border-slate-200/70 py-6 text-center text-xs text-slate-500 dark:border-slate-800">
-        <div className="mb-2 flex justify-center gap-4"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/disclaimer">Disclaimer</Link><Link href="/faq">FAQ</Link><Link href="/contact">Contact</Link></div>
-        © {new Date().getFullYear()} {config.appName}. Not a substitute for professional medical care.
+      <BottomNav items={[
+        { href: "/", label: bn ? "হোম" : "Home", icon: "home" },
+        { href: "/courses", label: bn ? "কোর্স" : "Courses", icon: "courses" },
+        { href: "/repertory", label: bn ? "রেপার্টরি" : "Repertory", icon: "repertory" },
+        { href: "/notices", label: bn ? "নোটিশ" : "Notices", icon: "notices" },
+        user ? { href: "/dashboard", label: bn ? "অ্যাকাউন্ট" : "Account", icon: "account" } : { href: "/login", label: bn ? "লগইন" : "Login", icon: "login" },
+      ]} />
+      <footer className="border-t border-slate-200/70 bg-white/50 pb-[calc(var(--bottom-nav-h)+1.25rem)] pt-8 text-sm text-slate-500 backdrop-blur dark:border-slate-800 dark:bg-slate-950/40 sm:pb-8 print:hidden">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left">
+          <div className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300"><span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-teal-600 to-blue-800 text-white"><Stethoscope size={14} /></span>{config.appName}</div>
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {[["/privacy", "Privacy"], ["/terms", "Terms"], ["/disclaimer", "Disclaimer"], ["/faq", "FAQ"], ["/contact", "Contact"]].map(([h, l]) => <Link key={h} href={h} className="hover:text-teal-700 dark:hover:text-teal-300">{l}</Link>)}
+          </nav>
+        </div>
+        <p className="mx-auto mt-4 max-w-6xl px-4 text-center text-xs text-slate-400 sm:px-6 sm:text-left">© {new Date().getFullYear()} {config.appName}. Not a substitute for professional medical care.</p>
       </footer>
     </div>
   );

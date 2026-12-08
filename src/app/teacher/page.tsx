@@ -79,16 +79,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data: enr } = await supabase.from("enrollments").select("course_id,student_id,profiles(full_name)").in("course_id", ids);
   return (
     <Shell title="Teacher Dashboard">
-      {error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {mine.map((m: any) => (<section key={m.course_id} className="mb-6 card !p-3"><h2 className="font-semibold text-brand">{m.courses?.title}</h2>
-        <p className="text-xs">Students: {enr?.filter((e) => e.course_id === m.course_id).length}</p>
-        {["lesson", "assignment", "exam", "announce"].map((t) => (<details key={t} className="my-1 text-sm"><summary className="cursor-pointer">{t === "announce" ? "Send announcement to students" : `Add ${t}`}</summary>
-          <form action={add} className="mt-1 grid gap-2"><input type="hidden" name="course" value={m.course_id} /><input type="hidden" name="t" value={t} />
+      {error && <p className="alert-error">{error}</p>}
+      {mine.map((m: any) => (<section key={m.course_id} className="card mb-6"><h2 className="text-lg font-bold text-teal-800 dark:text-teal-300">{m.courses?.title}</h2>
+        <p className="mb-2 text-xs text-slate-500">Students: {enr?.filter((e) => e.course_id === m.course_id).length}</p>
+        {["lesson", "assignment", "exam", "announce"].map((t) => (<details key={t} className="mt-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm dark:border-slate-800"><summary className="py-0.5">{t === "announce" ? "Send announcement to students" : `Add ${t}`}</summary>
+          <form action={add} className="mt-3 grid gap-2"><input type="hidden" name="course" value={m.course_id} /><input type="hidden" name="t" value={t} />
             <input name="title" required placeholder="Title" className={inp} />
             {t === "lesson" && <><select name="kind" className={inp}><option value="video">Video link</option><option value="pdf">PDF link</option><option value="text">Text</option><option value="live">Live class link</option></select><input name="url" placeholder="URL" className={inp} /><input name="order" type="number" placeholder="Order" className={inp} /></>}
             <textarea name="body" placeholder={t === "exam" ? "One per line: question|option1|option2|option3|correct option number" : "Text"} className={inp} /><SubmitButton className="btn w-full">Save</SubmitButton></form></details>))}
-        <form action={cert} className="mt-2 flex gap-2 text-sm"><input type="hidden" name="course" value={m.course_id} /><select name="student" className="rounded border text-slate-900">{enr?.filter((e) => e.course_id === m.course_id).map((e: any) => <option key={e.student_id} value={e.student_id}>{e.profiles?.full_name ?? e.student_id.slice(0, 8)}</option>)}</select><SubmitButton className="btn-outline !px-3 !py-1">Issue certificate</SubmitButton></form></section>))}
-      <h2 className="font-semibold">Submissions</h2>
-      {subs?.map((s: any) => <form key={s.id} action={grade} className="my-2 card !p-3 text-sm"><input type="hidden" name="id" value={s.id} /><b>{s.assignments?.title}</b> · {s.profiles?.full_name}<p>{s.body}</p><input name="grade" type="number" defaultValue={s.grade ?? ""} placeholder="Grade" className="mr-2 field !w-auto !py-1" /><input name="feedback" placeholder="Feedback" className="mr-2 field !w-auto !py-1" /><SubmitButton className="btn !px-3 !py-1">Save grade</SubmitButton></form>)}
+        <form action={cert} className="form-row mt-4 text-sm"><input type="hidden" name="course" value={m.course_id} /><select name="student" className="field sm:!w-auto sm:min-w-[12rem]">{enr?.filter((e) => e.course_id === m.course_id).map((e: any) => <option key={e.student_id} value={e.student_id}>{e.profiles?.full_name ?? e.student_id.slice(0, 8)}</option>)}</select><SubmitButton className="btn-outline">Issue certificate</SubmitButton></form></section>))}
+      <h2 className="h2 !mt-2">Submissions</h2>
+      {subs?.map((s: any) => <form key={s.id} action={grade} className="card my-3 text-sm"><input type="hidden" name="id" value={s.id} /><b>{s.assignments?.title}</b> · {s.profiles?.full_name}<p className="mt-1 whitespace-pre-line rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">{s.body}</p><div className="mt-3 grid grid-cols-[6rem_1fr] gap-2 sm:flex"><input name="grade" type="number" defaultValue={s.grade ?? ""} placeholder="Grade" className="field sm:!w-28" /><input name="feedback" placeholder="Feedback" className="field sm:flex-1" /><SubmitButton className="btn col-span-2">Save grade</SubmitButton></div></form>)}
     </Shell>);
 }

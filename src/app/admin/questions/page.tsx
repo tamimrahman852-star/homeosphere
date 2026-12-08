@@ -37,8 +37,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const inp = "field";
   return (
     <Shell>
-      <h1 className="mb-4 text-2xl font-bold text-teal-800 dark:text-teal-300">Question Builder</h1>
-      {error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <h1 className="text-gradient mb-6 text-[1.75rem] font-bold sm:text-4xl">Question Builder</h1>
+      {error && <p className="alert-error">{error}</p>}
       <form action={addQuestion} className="grid gap-2 card">
         <select name="category_id" required className={inp}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.label_bn}</option>)}</select>
         <input name="code" required placeholder="unique code e.g. headache_site" className={inp} />
@@ -47,14 +47,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <input name="label_en" placeholder="Question (English)" className={inp} />
         <textarea name="options" placeholder={"Options for choice types, one per line: value|বাংলা লেবেল"} className={inp} />
         <input name="sort_order" type="number" placeholder="Order" className={inp} />
-        <label className="text-sm"><input type="checkbox" name="is_required" /> Required</label>
+        <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_required" className="h-4 w-4 accent-teal-700" /> Required</label>
         <SubmitButton className="btn w-full">Add question</SubmitButton>
       </form>
       <ul className="mt-6 space-y-2">
         {qs?.map((q) => (
-          <li key={q.id} className="flex items-center justify-between card !p-3 text-sm">
-            <span>{q.label_bn} <code className="text-xs text-slate-500">({q.code}, {q.type})</code>{q.needs_review && <b className="ml-2 text-amber-600">needs review</b>}</span>
-            <form action={toggle}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="active" value={String(q.is_active)} /><SubmitButton className="btn-outline !px-3 !py-1">{q.is_active ? "Disable" : "Enable"}</SubmitButton></form>
+          <li key={q.id} className="card flex items-center justify-between gap-3 !p-3.5 text-sm">
+            <span className="min-w-0">{q.label_bn} <code className="text-xs text-slate-500">({q.code}, {q.type})</code>{q.needs_review && <b className="ml-2 text-amber-600">needs review</b>}</span>
+            <form action={toggle} className="shrink-0"><input type="hidden" name="id" value={q.id} /><input type="hidden" name="active" value={String(q.is_active)} /><SubmitButton className="btn-outline btn-sm">{q.is_active ? "Disable" : "Enable"}</SubmitButton></form>
           </li>
         ))}
       </ul>

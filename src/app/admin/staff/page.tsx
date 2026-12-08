@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data: staff } = await s.rpc("list_staff");
   return (
     <Shell title="স্টাফ ও অ্যাডমিন">
-      {error && <p className="alert alert-error mb-3">{error}</p>}
+      {error && <p className="alert-error">{error}</p>}
       <form action={change} className="card mb-6 grid gap-2">
         <b>স্টাফ যোগ করুন বা দায়িত্ব বদলান</b>
         <p className="muted text-sm">ব্যক্তিকে আগে রেজিস্টার করে ইমেইল কনফার্ম করতে হবে।</p>

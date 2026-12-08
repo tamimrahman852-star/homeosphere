@@ -18,6 +18,6 @@ export default async function Page() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/forgot-password");
-  return <Shell><div className="mx-auto max-w-md"><div className="card !p-8"><h1 className="mb-4 text-2xl font-bold">Set new password</h1>
+  return <Shell><div className="mx-auto max-w-md pt-2 sm:pt-6"><div className="card relative overflow-hidden !p-6 sm:!p-8"><div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-teal-700 to-blue-700" /><h1 className="mb-4 text-2xl font-bold">Set new password</h1>
     <form action={update} className="space-y-3"><input name="password" type="password" minLength={8} required placeholder="New password" className="field" /><input name="confirm" type="password" minLength={8} required placeholder="Confirm password" className="field" /><SubmitButton className="btn w-full">Update password</SubmitButton></form></div></div></Shell>;
 }

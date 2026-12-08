@@ -13,7 +13,7 @@ export default async function Page() {
   const { data: sup } = await supabase.rpc("has_role", { role_code: "support_staff" });
   const staff = adm || sup;
   const { data } = await supabase.from("support_tickets").select("*").order("created_at", { ascending: false });
-  return (<Shell title="Support"><form action={open} className="mb-4 grid gap-2"><input name="subject" required placeholder="Subject" className={inp} /><textarea name="body" required placeholder="Describe your problem" className={inp} /><SubmitButton className="btn w-full">Open ticket</SubmitButton></form>
-    {data?.map((t) => <div key={t.id} className="my-2 card !p-3 text-sm"><b>{t.subject}</b> · {t.status}<p>{t.body}</p>{t.reply && <p className="mt-1 text-green-700">Reply: {t.reply}</p>}
-      {staff && t.status === "open" && <form action={reply} className="mt-1 flex gap-2"><input type="hidden" name="id" value={t.id} /><input name="reply" required className={inp} /><SubmitButton className="btn !py-1.5">Reply</SubmitButton></form>}</div>)}</Shell>);
+  return (<Shell title="Support"><form action={open} className="card mb-6 grid gap-3"><input name="subject" required placeholder="Subject" className={inp} /><textarea name="body" required placeholder="Describe your problem" className={inp} /><SubmitButton className="btn w-full">Open ticket</SubmitButton></form>
+    {data?.map((t) => <div key={t.id} className="card my-3 text-sm"><div className="flex items-start justify-between gap-3"><b className="text-[15px]">{t.subject}</b><span className="badge">{t.status}</span></div><p className="mt-1.5 leading-relaxed text-slate-600 dark:text-slate-400">{t.body}</p>{t.reply && <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"><b>Reply:</b> {t.reply}</p>}
+      {staff && t.status === "open" && <form action={reply} className="form-row mt-3"><input type="hidden" name="id" value={t.id} /><input name="reply" required className={inp} /><SubmitButton className="btn">Reply</SubmitButton></form>}</div>)}</Shell>);
 }

@@ -30,10 +30,10 @@ export default async function Page() {
   const { data: pr } = await supabase.from("practitioner_profiles").select("user_id,profiles!user_id(full_name)").eq("verification_status", "verified");
   return (
     <Shell title="Appointments">
-      <form action={request} className="mb-4 grid gap-2"><input type="datetime-local" name="when" required className={inp} />
+      <form action={request} className="card mb-6 grid gap-3"><input type="datetime-local" name="when" required className={inp} />
         <select name="practitioner" className={inp}><option value="">Any verified practitioner</option>{pr?.map((p: any) => <option key={p.user_id} value={p.user_id}>{p.profiles?.full_name}</option>)}</select>
         <input name="reason" placeholder="Reason" className={inp} /><SubmitButton className="btn w-full">Request appointment</SubmitButton></form>
-      <ul className="space-y-2">{list?.map((a) => <li key={a.id} className="flex justify-between card !p-3 text-sm"><span>{new Date(a.requested_at).toLocaleString()} · <b>{a.status}</b></span>
-        {a.status === "requested" && <form action={cancel}><input type="hidden" name="id" value={a.id} /><SubmitButton className="btn-outline !px-3 !py-1">Cancel</SubmitButton></form>}</li>)}</ul>
+      <ul className="space-y-2">{list?.map((a) => <li key={a.id} className="card flex items-center justify-between gap-3 !p-3.5 text-sm"><span className="min-w-0"><span className="block font-semibold">{new Date(a.requested_at).toLocaleString()}</span><span className="badge mt-1">{a.status}</span></span>
+        {a.status === "requested" && <form action={cancel} className="shrink-0"><input type="hidden" name="id" value={a.id} /><SubmitButton className="btn-outline btn-sm">Cancel</SubmitButton></form>}</li>)}</ul>
     </Shell>);
 }

@@ -13,6 +13,6 @@ async function send(fd: FormData) {
   redirect("/login");
 }
 export default function Page() {
-  return <Shell><div className="mx-auto max-w-md"><div className="card !p-8"><h1 className="mb-4 text-2xl font-bold">Forgot password</h1>
+  return <Shell><div className="mx-auto max-w-md pt-2 sm:pt-6"><div className="card relative overflow-hidden !p-6 sm:!p-8"><div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-teal-700 to-blue-700" /><h1 className="mb-4 text-2xl font-bold">Forgot password</h1>
     <form action={send} className="space-y-3"><input name="email" type="email" required placeholder="Your email" className="field" /><SubmitButton className="btn w-full">Send reset link</SubmitButton></form></div></div></Shell>;
 }

@@ -57,10 +57,10 @@ export default async function NewCase({ searchParams }: { searchParams: Promise<
   if (draft) { const { data } = await supabase.from("case_answers").select("question_id,value").eq("case_id", draft.id); data?.forEach((r) => (initial[r.question_id] = r.value)); }
   return (
     <Shell>
-      <h1 className="mb-2 text-2xl font-bold text-teal-800 dark:text-teal-300">Case taking</h1>
-      <p className="mb-4 text-xs text-slate-500">Information collected here is for clinician review. It is not a diagnosis or prescription.</p>
+      <h1 className="text-gradient mb-2 text-[1.75rem] font-bold sm:text-4xl">Case taking</h1>
+      <p className="mb-6 text-sm text-slate-500">Information collected here is for clinician review. It is not a diagnosis or prescription.</p>
       {sp.saved && <p className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">Draft saved.</p>}
-      {sp.error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Please answer all required questions.</p>}
+      {sp.error && <p className="alert-error">Please answer all required questions.</p>}
       <CaseForm questions={questions} options={options} rules={rules} initial={initial} action={save} />
     </Shell>
   );

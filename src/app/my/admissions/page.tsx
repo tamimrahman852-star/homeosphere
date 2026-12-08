@@ -30,20 +30,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const instr = st?.find((x) => x.key === "pay_instructions")?.value;
   return (
     <Shell title="My Admissions">
-      {error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="alert-error">{error}</p>}
       <div className="space-y-4">{adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; const mine = pays?.filter((p) => p.invoice_id === inv?.id) ?? []; const pending = mine.some((p) => p.status === "pending");
-        return (<div key={a.id} className="card !p-3 text-sm"><b>{a.courses?.title}</b> — admission: <b>{a.status}</b>{a.rejection_reason && ` (${a.rejection_reason})`}
+        return (<div key={a.id} className="card text-sm"><div className="mb-2 flex items-start justify-between gap-3"><b className="text-base leading-snug">{a.courses?.title}</b><span className="badge">{a.status}</span></div>{a.rejection_reason && ` (${a.rejection_reason})`}
           <p>Invoice ৳{inv?.amount}: <b>{inv?.status}</b></p>
           {mine.map((p, i) => <p key={i} className="text-xs">{p.method} {p.transaction_id}: {p.status}</p>)}
           {inv?.status === "unpaid" && !pending && (
-            <><div className="rounded bg-slate-50 p-2 text-xs text-slate-900"><p>{instr}</p>{["bkash", "nagad", "rocket", "upay"].map((m) => num(m) && <p key={m}><b>{m}</b>: {num(m)} (Send Money)</p>)}</div><PayOnline invoice={inv.id} /><form action={pay} className="mt-2 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
+            <><div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 dark:bg-slate-800/60 dark:text-slate-200"><p>{instr}</p>{["bkash", "nagad", "rocket", "upay"].map((m) => num(m) && <p key={m}><b>{m}</b>: {num(m)} (Send Money)</p>)}</div><PayOnline invoice={inv.id} /><form action={pay} className="mt-3 grid gap-2"><input type="hidden" name="invoice" value={inv.id} />
               <select name="method" className={inp}><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="upay">Upay</option><option value="bank">Bank transfer</option><option value="other">Other</option></select>
               <input name="sender" required placeholder="Sender number / account" className={inp} /><input name="txn" required placeholder="Transaction ID" className={inp} />
               <SubmitButton className="btn w-full">Submit payment for verification</SubmitButton></form></>)}
           {pending && <p className="mt-1 text-amber-600">Payment awaiting verification.</p>}</div>); })}
-        {!adms?.length && <p className="text-slate-500">No applications yet.</p>}</div>
-      {!!groups?.length && <><h2 className="mt-6 font-semibold">WhatsApp class groups</h2>
-        {groups.map((g: any) => <form key={g.id} action={invite} className="mt-2 card !p-3 text-sm"><input type="hidden" name="group" value={g.id} /><b>{g.name}</b> ({g.course_title})<p>{g.description}</p><SubmitButton className="mt-1 btn !from-green-600 !to-green-700 !py-1">Join group</SubmitButton></form>)}
+        {!adms?.length && <p className="empty">No applications yet.</p>}</div>
+      {!!groups?.length && <><h2 className="h2">WhatsApp class groups</h2>
+        {groups.map((g: any) => <form key={g.id} action={invite} className="card mt-3 text-sm"><input type="hidden" name="group" value={g.id} /><b>{g.name}</b> ({g.course_title})<p>{g.description}</p><SubmitButton className="btn btn-ok mt-3 w-full sm:w-auto">Join group</SubmitButton></form>)}
         <p className="mt-2 text-xs text-slate-500">Note: WhatsApp invite links cannot automatically verify actual group membership.</p></>}
     </Shell>);
 }

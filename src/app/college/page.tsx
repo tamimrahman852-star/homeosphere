@@ -34,11 +34,11 @@ export default async function Page() {
             <input name="phone" defaultValue={m.colleges?.phone ?? ""} placeholder="Phone" className="field" /><input name="email" defaultValue={m.colleges?.email ?? ""} placeholder="Email" className="field" />
             <input name="website" defaultValue={m.colleges?.website ?? ""} placeholder="Website" className="field" /><input name="address" defaultValue={m.colleges?.address ?? ""} placeholder="Address" className="field" />
             <textarea name="description" defaultValue={m.colleges?.description ?? ""} placeholder="Description" className="field sm:col-span-2" /><SubmitButton className="btn sm:col-span-2">Save details</SubmitButton></form>
-          <form action={addCourse} className="grid gap-2 sm:grid-cols-2 border-t pt-3"><input type="hidden" name="id" value={m.college_id} /><b className="sm:col-span-2">Add course</b>
+          <form action={addCourse} className="grid gap-2 border-t border-slate-200 pt-4 dark:border-slate-800 sm:grid-cols-2"><input type="hidden" name="id" value={m.college_id} /><b className="sm:col-span-2">Add course</b>
             <input name="title" required placeholder="Course title" className="field" /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className="field" /><textarea name="description" placeholder="Description" className="field sm:col-span-2" /><SubmitButton className="btn sm:col-span-2">Add course</SubmitButton></form>
         </section>))}
-      <h2 className="mb-2 font-semibold">Applications to your courses</h2>
-      <div className="space-y-2">{adms?.map((a: any) => <div key={a.id} className="card !p-3 flex justify-between text-sm"><span>{a.profiles?.full_name} → {a.courses?.title}</span><span className="badge">{a.status}</span></div>)}{!adms?.length && <p className="text-sm text-slate-500">None yet.</p>}</div>
+      <h2 className="h2">Applications to your courses</h2>
+      <div className="space-y-2">{adms?.map((a: any) => <div key={a.id} className="card flex items-center justify-between gap-3 !p-3.5 text-sm"><span className="min-w-0">{a.profiles?.full_name} → {a.courses?.title}</span><span className="badge">{a.status}</span></div>)}{!adms?.length && <p className="text-sm text-slate-500">None yet.</p>}</div>
       <p className="mt-3 text-xs text-slate-500">Approval and payment verification are handled by the site administrator.</p>
     </Shell>);
 }

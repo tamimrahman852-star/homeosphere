@@ -2,28 +2,123 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --ring: 15 118 110; }
-html { scroll-behavior: smooth; }
+/* ───────────── Design tokens ───────────── */
+:root {
+  --ring: 15 118 110;
+  --bg: 248 250 252;
+  --surface: 255 255 255;
+  --header-h: 3.75rem;
+  --bottom-nav-h: 4.25rem;
+}
+.dark {
+  --bg: 2 6 23;
+  --surface: 15 23 42;
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  font-family: "Hind Siliguri", Inter, system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgb(15 118 110 / 0.10), transparent 60%),
-    radial-gradient(900px 400px at -10% 0%, rgb(29 78 216 / 0.08), transparent 60%);
-  background-attachment: fixed;
+  font-family: "Hind Siliguri", Inter, system-ui, -apple-system, sans-serif;
+  background-color: rgb(var(--bg));
+  background-image:
+    radial-gradient(900px 420px at 100% -10%, rgb(15 118 110 / 0.10), transparent 60%),
+    radial-gradient(700px 360px at -10% 0%, rgb(29 78 216 / 0.07), transparent 60%);
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
 }
+/* fixed backgrounds are janky on mobile Safari – only use on large screens */
+@media (min-width: 1024px) { body { background-attachment: fixed; } }
+
+::selection { background: rgb(15 118 110 / 0.18); }
+img, video, iframe { max-width: 100%; height: auto; }
+
+@layer base {
+  h1, h2, h3 { @apply tracking-tight; }
+  h2 { @apply text-slate-900 dark:text-slate-100; }
+  a { @apply transition-colors; }
+  /* long URLs / phone numbers / IDs never push the page wider than the screen */
+  p, li, td, dd { overflow-wrap: anywhere; }
+  /* nicer native controls */
+  input[type="file"] { @apply w-full max-w-full text-sm text-slate-600 dark:text-slate-300; }
+  input[type="file"]::file-selector-button {
+    @apply mr-3 cursor-pointer rounded-lg border-0 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-100 dark:bg-teal-900/50 dark:text-teal-200;
+  }
+  details > summary { @apply cursor-pointer select-none list-none font-medium; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary:not(.list-none)::before {
+    content: "";
+    @apply mr-2 inline-block h-2 w-2 -translate-y-px rotate-[-45deg] border-b-2 border-r-2 border-current align-middle opacity-60 transition-transform;
+  }
+  details[open] > summary:not(.list-none)::before { @apply rotate-45; }
+  select:not([multiple]) {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.7rem center;
+  }
+  table { @apply w-full border-collapse; }
+}
+
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-teal-900/20 transition hover:-translate-y-px hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 active:translate-y-0 disabled:opacity-50; }
-  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur transition hover:border-teal-600 hover:text-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300; }
-  .field { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
-  .card { @apply rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm backdrop-blur transition dark:border-slate-800 dark:bg-slate-900/70; }
-  .badge { @apply inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-900/40 dark:text-teal-200; }
-  .section-title { @apply mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500; }
+  /* buttons – 44px tall touch targets on phones, compact on desktop */
+  .btn { @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-teal-900/20 transition hover:-translate-y-px hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[.98] disabled:opacity-50 sm:min-h-[40px]; }
+  .btn-outline { @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur transition hover:border-teal-600 hover:text-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 active:scale-[.98] dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300 sm:min-h-[40px]; }
+  .btn-primary { @apply btn; }
+  .btn-ghost { @apply inline-flex items-center justify-center rounded-xl bg-transparent text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800; }
+  .btn-block { @apply w-full; }
+  .btn-sm { @apply !min-h-[36px] !px-3 !py-1 text-xs; }
+  .btn-ok { @apply !from-emerald-600 !to-green-700 !shadow-green-900/20; }
+  .btn-danger { @apply !from-rose-600 !to-red-700 !shadow-red-900/20; }
+  .icon-btn { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800; }
+
+  /* form fields – 16px on phones so iOS doesn't zoom on focus */
+  .field { @apply block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:py-2 sm:text-sm; }
+  textarea.field { @apply min-h-[96px] resize-y leading-relaxed; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+
+  /* surfaces */
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-soft backdrop-blur transition dark:border-slate-800 dark:bg-slate-900/70 sm:p-5; }
+  .card-hover { @apply hover:-translate-y-0.5 hover:border-teal-500/60 hover:shadow-lift; }
+  .tile { @apply card flex flex-col gap-2 active:scale-[.99] hover:-translate-y-0.5 hover:border-teal-500/60 hover:shadow-lift; }
+  .icon-chip { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-50 to-blue-50 text-teal-700 ring-1 ring-teal-100 dark:from-teal-900/50 dark:to-blue-900/30 dark:text-teal-300 dark:ring-teal-800/60; }
+  .badge { @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-teal-800 ring-1 ring-teal-100 dark:bg-teal-900/40 dark:text-teal-200 dark:ring-teal-800/60; }
+  .section-title { @apply mb-3 mt-8 text-xs font-bold uppercase tracking-[.12em] text-slate-500; }
+  .h2 { @apply mb-3 mt-8 text-lg font-bold text-slate-900 dark:text-slate-100; }
   .muted { @apply text-slate-500 dark:text-slate-400; }
-  .card-hover { @apply hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-lg; }
-  .btn-sm { @apply !px-3 !py-1 text-xs; }
-  .btn-ok { @apply !from-green-600 !to-green-700; }
-  .btn-danger { @apply !from-red-600 !to-red-700; }
-  .tile { @apply card flex flex-col gap-2 hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-lg; }
+  .empty { @apply rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400; }
+  .alert-error { @apply mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200; }
+  .link { @apply font-semibold text-teal-700 underline-offset-2 hover:underline dark:text-teal-300; }
+
+  /* a form row: stacks on phones, inline from sm up */
+  .form-row { @apply flex flex-col gap-2 sm:flex-row sm:items-center; }
+  .form-row > .field, .form-row > input:not([type="hidden"]), .form-row > select { @apply sm:flex-1; }
+  .form-row > button, .form-row > .btn, .form-row > .btn-outline { @apply w-full shrink-0 sm:w-auto; }
+
+  /* horizontal scroll for wide tables / chip rows */
+  .scroll-x { @apply -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+
+  .prose-page { @apply space-y-4 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300; }
+  .prose-page b, .prose-page h2 { @apply text-slate-900 dark:text-slate-100; }
 }
+
+@layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .fade-up { animation: fade-up .35s cubic-bezier(.2,.7,.2,1) both; }
+  .text-gradient { @apply bg-gradient-to-r from-teal-800 to-blue-700 bg-clip-text text-transparent dark:from-teal-300 dark:to-blue-300; }
+}
+
 @keyframes nav { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #fff !important; }
+  header, footer, nav[aria-label="Bottom navigation"] { display: none !important; }
+}

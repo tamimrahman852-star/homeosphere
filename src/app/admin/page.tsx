@@ -62,27 +62,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     supabase.from("invite_access_logs").select("id", { count: "exact", head: true }),
   ]);
   const F = ({ table, title, children }: { table: string; title: string; children: React.ReactNode }) => (
-    <form action={addRow} className="mb-4 grid gap-2 card !p-3"><b>{title}</b><input type="hidden" name="table" value={table} />{children}<SubmitButton className="btn w-full">Add</SubmitButton></form>);
+    <form action={addRow} className="card mb-4 grid gap-3"><b className="text-base">{title}</b><input type="hidden" name="table" value={table} />{children}<SubmitButton className="btn w-full">Add</SubmitButton></form>);
   return (
     <Shell title="Admin">
-      <p className="mb-3 text-sm"><a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href="/admin/applications">Teacher &amp; practitioner applications</a> · <a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href="/admin/questions">Question Builder</a> · Invite accesses logged: {logCount ?? 0}</p>
-      {error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <div className="mb-6 grid gap-2 sm:grid-cols-3"><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/applications">Teacher &amp; practitioner applications →</a><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/questions">Question Builder →</a><div className="card !p-3.5 text-sm"><span className="block text-xs text-slate-500">Invite accesses logged</span><b className="text-xl">{logCount ?? 0}</b></div></div>
+      {error && <p className="alert-error">{error}</p>}
       
-      <h2 className="mt-4 font-semibold">Submitted cases: assign to practitioner</h2>
-      {subs?.map((c) => <form key={c.id} action={assignCase} className="my-2 flex gap-2 card !p-3 text-sm"><input type="hidden" name="case" value={c.id} /><span>Case {c.id.slice(0, 8)}</span>
-        <select name="practitioner" className="rounded border text-slate-900">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><SubmitButton className="btn !px-3 !py-1">Assign</SubmitButton></form>)}
+      <h2 className="h2">Submitted cases: assign to practitioner</h2>
+      {subs?.map((c) => <form key={c.id} action={assignCase} className="card my-3 flex flex-col gap-2 text-sm sm:flex-row sm:items-center"><input type="hidden" name="case" value={c.id} /><span className="font-semibold sm:mr-auto">Case {c.id.slice(0, 8)}</span>
+        <select name="practitioner" className="field sm:!w-auto sm:min-w-[12rem]">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><SubmitButton className="btn">Assign</SubmitButton></form>)}
       {!subs?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="mt-4 font-semibold">Pending payments</h2>
-      {pays?.map((p: any) => <div key={p.id} className="my-2 card !p-3 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
-        <form action={reviewPayment} className="mt-1 flex gap-2"><input type="hidden" name="id" value={p.id} /><SubmitButton name="ok" value="1" className="btn !from-green-600 !to-green-700 !px-3 !py-1">Verify</SubmitButton><SubmitButton name="ok" value="0" className="btn !from-red-600 !to-red-700 !px-3 !py-1">Reject</SubmitButton></form></div>)}
+      <h2 className="h2">Pending payments</h2>
+      {pays?.map((p: any) => <div key={p.id} className="card my-3 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
+        <form action={reviewPayment} className="mt-3 grid grid-cols-2 gap-2 sm:flex"><input type="hidden" name="id" value={p.id} /><SubmitButton name="ok" value="1" className="btn btn-ok">Verify</SubmitButton><SubmitButton name="ok" value="0" className="btn btn-danger">Reject</SubmitButton></form></div>)}
       {!pays?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="mt-4 font-semibold">Admissions to review</h2>
+      <h2 className="h2">Admissions to review</h2>
       {adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; return (
-        <div key={a.id} className="my-2 card !p-3 text-sm"><b>{a.name_en ?? a.profiles?.full_name}</b> → {a.courses?.title} · invoice: <b>{inv?.status}</b><p className="text-xs text-slate-500">College: {a.college_name ?? "-"} · Year: {a.dhms_year ?? "-"} · WhatsApp: {a.whatsapp ?? "-"} · 9:30pm class: {a.class_930 === null ? "-" : a.class_930 ? "Yes" : "No"}{a.note ? ` · Note: ${a.note}` : ""}</p>
-          <form action={reviewAdmission} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason" className="field !w-auto !py-1" />
-            <SubmitButton name="ok" value="1" className="btn !from-green-600 !to-green-700 !px-3 !py-1">Approve</SubmitButton><SubmitButton name="ok" value="0" className="btn !from-red-600 !to-red-700 !px-3 !py-1">Reject</SubmitButton></form></div>); })}
+        <div key={a.id} className="card my-3 text-sm"><b>{a.name_en ?? a.profiles?.full_name}</b> → {a.courses?.title} · invoice: <b>{inv?.status}</b><p className="text-xs text-slate-500">College: {a.college_name ?? "-"} · Year: {a.dhms_year ?? "-"} · WhatsApp: {a.whatsapp ?? "-"} · 9:30pm class: {a.class_930 === null ? "-" : a.class_930 ? "Yes" : "No"}{a.note ? ` · Note: ${a.note}` : ""}</p>
+          <form action={reviewAdmission} className="mt-3 grid grid-cols-2 gap-2 sm:flex"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason" className="field col-span-2 sm:flex-1" />
+            <SubmitButton name="ok" value="1" className="btn btn-ok">Approve</SubmitButton><SubmitButton name="ok" value="0" className="btn btn-danger">Reject</SubmitButton></form></div>); })}
       {!adms?.length && <p className="text-sm text-slate-500">None.</p>}
-      <div className="mt-6">
+      <h2 className="h2">Add content</h2><div className="grid gap-4 md:grid-cols-2 [&>form]:mb-0">
         <F table="colleges" title="Add college (use verified data only)"><input name="name" required placeholder="Name" className={inp} /><input name="division" placeholder="Division" className={inp} /><input name="district" placeholder="District" className={inp} /><input name="address" placeholder="Address" className={inp} /><input name="phone" placeholder="Phone" className={inp} /><input name="email" placeholder="Email" className={inp} /><input name="website" placeholder="Website" className={inp} /><input name="approval_info" placeholder="Approval info (verified)" className={inp} /><textarea name="description" placeholder="Description" className={inp} /></F>
         <F table="courses" title="Add course"><input name="title" required placeholder="Title" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className={inp} /></F>
         <F table="notices" title="Add notice"><input name="title" required placeholder="Title" className={inp} /><textarea name="body" placeholder="Body" className={inp} /></F>

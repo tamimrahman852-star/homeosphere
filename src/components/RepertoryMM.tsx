@@ -99,7 +99,7 @@ export default function RepertoryMM({ bn }: { bn: boolean }) {
 
   return (
     <div>
-      <div className="sticky top-[57px] z-30 -mx-4 bg-white/80 px-4 pb-3 pt-1 backdrop-blur dark:bg-slate-950/80">
+      <div className="sticky top-[var(--header-h)] z-30 -mx-4 bg-[rgb(var(--bg)/0.85)] px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="relative">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} className="field !py-3 !pl-10 !text-base"
@@ -108,7 +108,7 @@ export default function RepertoryMM({ bn }: { bn: boolean }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button onClick={() => setMode(1)} className={mode === 1 ? "btn btn-sm" : "btn-outline btn-sm"}>{L("লক্ষণ", "Symptom")}</button>
           <button onClick={() => setMode(2)} className={mode === 2 ? "btn btn-sm" : "btn-outline btn-sm"}>{L("রেমেডি", "Remedy")}</button>
-          <select value={ch} onChange={(e) => setCh(e.target.value)} className="field !w-auto !py-1 text-xs">
+          <select value={ch} onChange={(e) => setCh(e.target.value)} className="field !w-auto !min-h-[36px] !py-1 !text-xs">
             <option value="">{L("সব অধ্যায়", "All chapters")}</option>
             {data?.c.map((c, i) => <option key={c[0]} value={i}>{label(c)}</option>)}
           </select>
@@ -161,7 +161,7 @@ export default function RepertoryMM({ bn }: { bn: boolean }) {
       {hits.length > shown && <button onClick={() => setShown(shown + PAGE)} className="btn-outline mx-auto mt-4 flex">{L("আরও দেখুন", "Show more")}</button>}
       <p className="muted mt-6 text-xs">{L("শুধু শিক্ষামূলক রেফারেন্স। এটি রেমেডি সুপারিশ করে না।", "Educational reference only. It does not recommend remedies.")}</p>
 
-      <dialog ref={dlg} onClose={() => setOpen(null)} className="max-h-[85vh] w-[min(42rem,94vw)] overflow-y-auto rounded-2xl bg-white p-5 text-slate-900 backdrop:bg-black/50 dark:bg-slate-900 dark:text-slate-100">
+      <dialog ref={dlg} onClose={() => setOpen(null)} className="max-h-[85dvh] w-[min(42rem,94vw)] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6 text-slate-900 backdrop:bg-black/50 dark:bg-slate-900 dark:text-slate-100">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{entry?.remedy ?? open?.name}</h2>

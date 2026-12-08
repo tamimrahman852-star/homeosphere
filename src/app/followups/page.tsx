@@ -19,6 +19,6 @@ export default async function Page() {
   const { data: cases } = ok ? await s.from("case_assignments").select("case_id") : { data: [] };
   const { data: fu } = await s.from("followups").select("*").order("created_at", { ascending: false });
   return (<Shell title="Follow-ups">
-    {ok && <form action={add} className="mb-4 grid gap-2 card !p-3"><select name="case" className={inp}>{cases?.map((c) => <option key={c.case_id} value={c.case_id}>Case {c.case_id.slice(0, 8)}</option>)}</select><input name="note" required placeholder="Follow-up note" className={inp} /><input type="datetime-local" name="due" className={inp} /><SubmitButton className="btn w-full">Add follow-up</SubmitButton></form>}
-    <ul className="space-y-2">{fu?.map((f) => <li key={f.id} className="card !p-3 text-sm">Case {f.case_id.slice(0, 8)}: {f.note} {f.due_at && `· due ${new Date(f.due_at).toLocaleString()}`}</li>)}</ul></Shell>);
+    {ok && <form action={add} className="card mb-6 grid gap-3"><select name="case" className={inp}>{cases?.map((c) => <option key={c.case_id} value={c.case_id}>Case {c.case_id.slice(0, 8)}</option>)}</select><input name="note" required placeholder="Follow-up note" className={inp} /><input type="datetime-local" name="due" className={inp} /><SubmitButton className="btn w-full">Add follow-up</SubmitButton></form>}
+    <ul className="space-y-2">{fu?.map((f) => <li key={f.id} className="card text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><b>Case {f.case_id.slice(0, 8)}</b>{f.due_at && <span className="badge">Due {new Date(f.due_at).toLocaleString()}</span>}</div><p className="mt-1.5 leading-relaxed text-slate-600 dark:text-slate-400">{f.note}</p></li>)}</ul></Shell>);
 }

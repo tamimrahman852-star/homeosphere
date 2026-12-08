@@ -35,8 +35,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!user) redirect("/login");
   const { data } = await supabase.from("medical_files").select("*").order("created_at", { ascending: false });
   const files = await Promise.all((data ?? []).map(async (f) => ({ ...f, url: (await supabase.storage.from("medical-files").createSignedUrl(f.path, 300)).data?.signedUrl })));
-  return (<Shell title="Medical Documents (private)">{error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    <form action={upload} className="mb-4 flex gap-2"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required /><SubmitButton className="btn !py-1.5">Upload</SubmitButton></form>
-    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="flex justify-between card !p-3 text-sm"><a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href={f.url}>{f.original_name}</a>
-      <form action={remove}><input type="hidden" name="path" value={f.path} /><SubmitButton className="btn-outline !px-3 !py-1">Delete</SubmitButton></form></li>)}</ul></Shell>);
+  return (<Shell title="Medical Documents (private)">{error && <p className="alert-error">{error}</p>}
+    <form action={upload} className="card mb-6 flex flex-col gap-3 border-dashed sm:flex-row sm:items-center"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required className="flex-1" /><SubmitButton className="btn w-full sm:w-auto">Upload</SubmitButton></form>
+    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="card flex items-center justify-between gap-3 !p-3.5 text-sm"><a className="link min-w-0 flex-1 truncate font-medium" href={f.url}>📄 {f.original_name}</a>
+      <form action={remove}><input type="hidden" name="path" value={f.path} /><SubmitButton className="btn-outline btn-sm">Delete</SubmitButton></form></li>)}</ul></Shell>);
 }

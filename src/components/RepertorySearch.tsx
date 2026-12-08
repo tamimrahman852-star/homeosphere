@@ -95,7 +95,7 @@ export default function RepertorySearch({ bn }: { bn: boolean }) {
   const words = mode === 1 ? dq.split(/\s+/).filter(Boolean) : [];
   return (
     <div>
-      <div className="sticky top-[57px] z-30 -mx-4 bg-white/80 px-4 pb-3 pt-1 backdrop-blur dark:bg-slate-950/80">
+      <div className="sticky top-[var(--header-h)] z-30 -mx-4 bg-[rgb(var(--bg)/0.85)] px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="relative">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={mode === 1 ? t.ph1 : t.ph2} className="field !py-3 !pl-10 !text-base" />
@@ -103,7 +103,7 @@ export default function RepertorySearch({ bn }: { bn: boolean }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button onClick={() => setMode(1)} className={mode === 1 ? "btn btn-sm" : "btn-outline btn-sm"}>{t.sym}</button>
           <button onClick={() => setMode(2)} className={mode === 2 ? "btn btn-sm" : "btn-outline btn-sm"}>{t.rem}</button>
-          <select value={ch} onChange={(e) => setCh(e.target.value)} className="field !w-auto !py-1 text-xs">
+          <select value={ch} onChange={(e) => setCh(e.target.value)} className="field !w-auto !min-h-[36px] !py-1 !text-xs">
             <option value="">{t.all}</option>
             {data?.c.map((c, i) => <option key={c} value={i}>{c}</option>)}
           </select>

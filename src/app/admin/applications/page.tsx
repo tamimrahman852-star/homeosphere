@@ -46,9 +46,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const hid = (r: { kind: string; id: string }) => <><input type="hidden" name="kind" value={r.kind} /><input type="hidden" name="id" value={r.id} /></>;
   return (
     <Shell title="Teacher & practitioner applications" wide>
-      {(e1 || e2) && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Could not load applications: {(e1 ?? e2)?.message}</p>}
+      {(e1 || e2) && <p className="alert-error">Could not load applications: {(e1 ?? e2)?.message}</p>}
       <p className="mb-3 text-sm text-slate-500">Check the submitted document before approving. Approving grants the role; rejecting needs a reason the applicant will see.</p>
-      <div className="mb-4 flex flex-wrap gap-2">{tabs.map((t) => <Link key={t} href={`/admin/applications?s=${t}`} className={`${tab === t ? "btn" : "btn-outline"} btn-sm capitalize`}>{t}{t !== "all" && ` (${count(t)})`}</Link>)}</div>
+      <div className="scroll-x mb-4 flex gap-2">{tabs.map((t) => <Link key={t} href={`/admin/applications?s=${t}`} className={`${tab === t ? "btn" : "btn-outline"} btn-sm shrink-0 capitalize`}>{t}{t !== "all" && ` (${count(t)})`}</Link>)}</div>
       <div className="space-y-3">{list.map((r) => (
         <div key={r.kind + r.id} className="card text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2"><b>{r.name ?? "Unnamed"} <span className="font-normal text-slate-500">{r.phone}</span></b><span className="flex gap-2"><span className="badge">{r.kind}</span><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge(r.status)}`}>{r.status}</span></span></div>
@@ -56,10 +56,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-medium text-teal-700 underline dark:text-teal-300">View document</a> : <p className="mt-1 text-xs text-amber-700">No document uploaded</p>}
           {r.status === "rejected" && <p className="mt-1 text-red-700">Rejected: {r.reason}</p>}
           <div className="mt-3 flex flex-wrap items-start gap-2">
-            {r.status !== "approved" && <form action={approve}>{hid(r)}<SubmitButton className="btn btn-ok btn-sm">Approve</SubmitButton></form>}
-            {r.status !== "rejected" && <form action={reject} className="flex min-w-[260px] flex-1 gap-2">{hid(r)}
-              <input name="reason" required minLength={3} placeholder={r.status === "approved" ? "Reason for revoking approval" : "Rejection reason (required)"} className="field flex-1 !py-1.5" />
-              <SubmitButton className="btn btn-danger btn-sm">{r.status === "approved" ? "Revoke" : "Reject"}</SubmitButton></form>}
+            {r.status !== "approved" && <form action={approve} className="w-full sm:w-auto">{hid(r)}<SubmitButton className="btn btn-ok w-full sm:w-auto">Approve</SubmitButton></form>}
+            {r.status !== "rejected" && <form action={reject} className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[260px] sm:flex-1 sm:flex-row">{hid(r)}
+              <input name="reason" required minLength={3} placeholder={r.status === "approved" ? "Reason for revoking approval" : "Rejection reason (required)"} className="field flex-1" />
+              <SubmitButton className="btn btn-danger">{r.status === "approved" ? "Revoke" : "Reject"}</SubmitButton></form>}
           </div>
         </div>))}
         {!list.length && <p className="text-sm text-slate-500">No {tab === "all" ? "" : tab + " "}applications.</p>}</div>
