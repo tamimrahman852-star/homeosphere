@@ -52,12 +52,12 @@ async function reviewAdmission(fd: FormData) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const supabase = await guard();
-  const { data: pend } = await supabase.from("practitioner_profiles").select("user_id,qualification,registration_no,profiles(full_name)").eq("verification_status", "pending");
+  const { data: pend } = await supabase.from("practitioner_profiles").select("user_id,qualification,registration_no,profiles!user_id(full_name)").eq("verification_status", "pending");
   const { data: subs } = await supabase.from("patient_cases").select("id,submitted_at").eq("status", "submitted").order("submitted_at");
-  const { data: vps } = await supabase.from("practitioner_profiles").select("user_id,profiles(full_name)").eq("verification_status", "verified");
+  const { data: vps } = await supabase.from("practitioner_profiles").select("user_id,profiles!user_id(full_name)").eq("verification_status", "verified");
   const [{ data: colleges }, { data: courses }, { data: pays }, { data: adms }, { count: logCount }] = await Promise.all([
     supabase.from("colleges").select("id,name"), supabase.from("courses").select("id,title"),
-    supabase.from("payments").select("id,method,sender_number,transaction_id,amount,profiles(full_name)").eq("status", "pending"),
+    supabase.from("payments").select("id,method,sender_number,transaction_id,amount,profiles!user_id(full_name)").eq("status", "pending"),
     supabase.from("admissions").select("id,status,courses(title),profiles(full_name),invoices(status)").eq("status", "submitted"),
     supabase.from("invite_access_logs").select("id", { count: "exact", head: true }),
   ]);

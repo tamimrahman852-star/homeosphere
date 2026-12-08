@@ -17,9 +17,9 @@ export default async function Page() {
   const supabase = await createClient();
   const { data: admin } = await supabase.rpc("is_admin");
   if (!admin) redirect("/dashboard");
-  const [{ data: pr }, { data: te }] = await Promise.all([
-    supabase.from("practitioner_profiles").select("user_id,qualification,registration_no,bio,document_path,verification_status,rejection_reason,profiles(full_name,phone)").order("updated_at", { ascending: false }),
-    supabase.from("teacher_applications").select("user_id,qualification,subjects,experience,document_path,status,rejection_reason,profiles(full_name,phone)").order("updated_at", { ascending: false }),
+  const [{ data: pr, error: e1 }, { data: te, error: e2 }] = await Promise.all([
+    supabase.from("practitioner_profiles").select("user_id,qualification,registration_no,bio,document_path,verification_status,rejection_reason,profiles!user_id(full_name,phone)").order("updated_at", { ascending: false }),
+    supabase.from("teacher_applications").select("user_id,qualification,subjects,experience,document_path,status,rejection_reason,profiles!user_id(full_name,phone)").order("updated_at", { ascending: false }),
   ]);
   const rows = [
     ...(pr ?? []).map((x: any) => ({ kind: "practitioner", id: x.user_id, status: x.verification_status === "verified" ? "approved" : x.verification_status, name: x.profiles?.full_name, phone: x.profiles?.phone, qual: x.qualification, extra: [x.registration_no && `Reg: ${x.registration_no}`, x.bio].filter(Boolean).join(" · "), doc: x.document_path, reason: x.rejection_reason })),
@@ -31,6 +31,7 @@ export default async function Page() {
   const badge = (s: string) => s === "pending" ? "bg-amber-100 text-amber-800" : s === "approved" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
   return (
     <Shell title="Teacher & practitioner applications" wide>
+      {(e1 || e2) && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Could not load applications: {(e1 ?? e2)?.message}</p>}
       <p className="mb-4 text-sm text-slate-500">Check the submitted document before approving. Approving grants the role; rejecting needs a reason the applicant will see.</p>
       <div className="space-y-3">{withUrl.map((r) => (
         <div key={r.kind + r.id} className="card text-sm">

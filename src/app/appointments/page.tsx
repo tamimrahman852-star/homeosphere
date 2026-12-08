@@ -27,7 +27,7 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data: list } = await supabase.from("appointments").select("*").or(`patient_id.eq.${user.id},practitioner_id.eq.${user.id}`).order("requested_at", { ascending: false });
-  const { data: pr } = await supabase.from("practitioner_profiles").select("user_id,profiles(full_name)").eq("verification_status", "verified");
+  const { data: pr } = await supabase.from("practitioner_profiles").select("user_id,profiles!user_id(full_name)").eq("verification_status", "verified");
   return (
     <Shell title="Appointments">
       <form action={request} className="mb-4 grid gap-2"><input type="datetime-local" name="when" required className={inp} />
