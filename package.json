@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:engine": "npx tsx scripts/test-engine.ts",
+    "test:ui": "npx tsx scripts/test-ui-ssr.tsx"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.0",

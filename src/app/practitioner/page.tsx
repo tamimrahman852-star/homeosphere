@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { flash } from "@/lib/flash";
 import SubmitButton from "@/components/SubmitButton";
@@ -37,7 +38,8 @@ export default async function Page() {
   const { data: ok } = await supabase.rpc("is_verified_practitioner");
   const { data: asg } = ok ? await supabase.from("case_assignments").select("case_id").eq("practitioner_id", user.id) : { data: [] };
   const assigned = (asg ?? []).map((a) => a.case_id);
-  const { data: cases } = assigned.length ? await supabase.from("patient_cases").select("id,submitted_at,questionnaire_snapshot,practitioner_reviews(note)").in("id", assigned).neq("status", "draft") : { data: [] };
+  const { data: cases } = assigned.length ? await supabase.from("patient_cases").select("id,engine,status,doctor_status,sent_at,submitted_at,alerts,questionnaire_snapshot,practitioner_reviews(note)").in("id", assigned).neq("status", "draft").order("sent_at", { ascending: false, nullsFirst: false }) : { data: [] };
+  const stLabel: Record<string, string> = { sent: "New · awaiting review", viewed: "Opened", replied: "Replied", none: "—" };
   return (
     <Shell title="Practitioner Portal">
       {me && <ApplicationStatus status={me.verification_status} reason={me.rejection_reason} label="Practitioner" />}
@@ -47,8 +49,10 @@ export default async function Page() {
           <label className="text-xs text-slate-500">Credential document (PDF/JPG/PNG, max 5MB)<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" className="mt-1 block w-full text-sm" /></label>
           <SubmitButton className="btn w-full">{me ? "Apply again" : "Submit for verification"}</SubmitButton></form>)}
       {ok && (<><h2 className="h2 !mt-2">Assigned cases</h2>
-        {(cases as any[])?.map((c) => (<details key={c.id} className="card my-3 text-sm"><summary className="py-1">Case {c.id.slice(0, 8)} · {c.submitted_at && new Date(c.submitted_at).toLocaleDateString()}</summary>
-          <ul className="mt-3 divide-y divide-slate-100 rounded-xl bg-slate-50/70 px-3 dark:divide-slate-800 dark:bg-slate-800/40">{c.questionnaire_snapshot?.map((q: any) => <li key={q.id} className="py-2"><span className="block text-xs font-semibold text-slate-500">{q.label_bn}</span>{Array.isArray(q.answer) ? q.answer.join(", ") : typeof q.answer === "object" && q.answer !== null ? JSON.stringify(q.answer) : String(q.answer ?? "")}</li>)}</ul>
+        {(cases as any[])?.map((c) => c.engine ? (
+          <Link key={c.id} href={`/cases/${c.id}`} className="card card-hover my-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span><b>Case #{c.id.slice(0, 8).toUpperCase()}</b> · {new Date(c.sent_at ?? c.submitted_at).toLocaleDateString()}{Array.isArray(c.alerts) && c.alerts.length > 0 && <b className="ml-2 text-red-600">⚠ {c.alerts.length} alert{c.alerts.length > 1 ? "s" : ""}</b>}</span><span className="badge">{stLabel[c.doctor_status]}</span></Link>
+        ) : (<details key={c.id} className="card my-3 text-sm"><summary className="py-1">Case {c.id.slice(0, 8)} · {c.submitted_at && new Date(c.submitted_at).toLocaleDateString()}</summary>
+          <ul className="mt-3 divide-y divide-slate-100 rounded-xl bg-slate-50/70 px-3 dark:divide-slate-800 dark:bg-slate-800/40">{Array.isArray(c.questionnaire_snapshot) && c.questionnaire_snapshot.map((q: any) => <li key={q.id} className="py-2"><span className="block text-xs font-semibold text-slate-500">{q.label_bn}</span>{Array.isArray(q.answer) ? q.answer.join(", ") : typeof q.answer === "object" && q.answer !== null ? JSON.stringify(q.answer) : String(q.answer ?? "")}</li>)}</ul>
           {c.practitioner_reviews?.map((r: any, i: number) => <p key={i} className="mt-1 text-xs">Note: {r.note}</p>)}
           <form action={addNote} className="form-row mt-3"><input type="hidden" name="case" value={c.id} /><input name="note" required placeholder="Clinical note" className={inp} /><SubmitButton className="btn">Add</SubmitButton></form></details>))}
         {!(cases as any[])?.length && <p className="empty">No assigned cases.</p>}</>)}

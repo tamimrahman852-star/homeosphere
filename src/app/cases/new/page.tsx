@@ -1,67 +1,59 @@
-import { redirect } from "next/navigation";
-import { flash } from "@/lib/flash";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
+import CaseEngine from "@/components/CaseEngine";
 import { createClient } from "@/lib/supabase/server";
-import CaseForm from "@/components/CaseForm";
-import { isVisible, isEmpty } from "@/lib/visibility";
+import { getConfig, loadState, siteLang, UUID_RE } from "@/lib/caseServer";
+import { newState, tr, ui } from "@/lib/caseEngine";
 export const dynamic = "force-dynamic";
 
-async function load() {
-  const supabase = await createClient();
-  const [{ data: qs }, { data: options }, { data: rules }] = await Promise.all([
-    supabase.from("questions").select("id,type,label_bn,label_en,is_required,sort_order,question_categories(label_bn,sort_order)").eq("is_active", true),
-    supabase.from("question_options").select("question_id,value,label_bn,is_emergency").order("sort_order"),
-    supabase.from("question_rules").select("*"),
-  ]);
-  const questions = (qs ?? []).map((q: any) => ({ ...q, category: q.question_categories?.label_bn ?? "", catOrder: q.question_categories?.sort_order ?? 0 }))
-    .sort((x: any, y: any) => x.catOrder - y.catOrder || x.sort_order - y.sort_order);
-  return { supabase, questions, options: options ?? [], rules: (rules ?? []) as any[] };
-}
-
-async function save(fd: FormData) {
-  "use server";
-  const { supabase, questions, rules } = await load();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const answers = JSON.parse(String(fd.get("answers") ?? "{}")) as Record<string, unknown>;
-  const submit = fd.get("mode") === "submit";
-  let { data: draft } = await supabase.from("patient_cases").select("id").eq("status", "draft").eq("patient_id", user.id).maybeSingle();
-  if (!draft) {
-    const { data, error } = await supabase.from("patient_cases").insert({ patient_id: user.id }).select("id").single();
-    if (error) throw error;
-    draft = data;
-  }
-  const valid = new Set(questions.map((q: any) => q.id));
-  const rows = Object.entries(answers).filter(([id, v]) => valid.has(id) && !isEmpty(v)).map(([question_id, value]) => ({ case_id: draft!.id, question_id, value }));
-  await supabase.from("case_answers").delete().eq("case_id", draft.id);
-  if (rows.length) { const { error } = await supabase.from("case_answers").insert(rows); if (error) throw error; }
-  if (submit) {
-    const vis = questions.filter((q: any) => isVisible(q.id, rules, answers));
-    if (vis.some((q: any) => q.is_required && isEmpty(answers[q.id]))) redirect("/cases/new?error=required");
-    const snapshot = vis.map((q: any) => ({ id: q.id, label_bn: q.label_bn, label_en: q.label_en, answer: answers[q.id] ?? null }));
-    await supabase.from("patient_cases").update({ status: "submitted", submitted_at: new Date().toISOString(), questionnaire_snapshot: snapshot }).eq("id", draft.id);
-    await flash("success", "Saved successfully / সংরক্ষিত হয়েছে");
-    redirect("/dashboard");
-  }
-  await flash("success", "Saved successfully / সংরক্ষিত হয়েছে");
-  redirect("/cases/new?saved=1");
-}
-
-export default async function NewCase({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function NewCase({ searchParams }: { searchParams: Promise<{ case?: string }> }) {
   const sp = await searchParams;
-  const { supabase, questions, options, rules } = await load();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: draft } = await supabase.from("patient_cases").select("id").eq("status", "draft").eq("patient_id", user.id).maybeSingle();
-  const initial: Record<string, unknown> = {};
-  if (draft) { const { data } = await supabase.from("case_answers").select("question_id,value").eq("case_id", draft.id); data?.forEach((r) => (initial[r.question_id] = r.value)); }
+  const lang = await siteLang();
+  const { config, version } = await getConfig(supabase);
+  let caseId = sp.case ?? "", mode: "patient" | "doctor" = "patient";
+
+  if (caseId) {
+    if (!UUID_RE.test(caseId)) notFound();
+    const { data: c } = await supabase.from("patient_cases").select("id,patient_id,status").eq("id", caseId).maybeSingle();
+    if (!c) notFound();
+    if (c.patient_id === user.id) { if (c.status !== "draft") redirect(`/cases/${caseId}`); }
+    else {
+      const { data: okDoc } = await supabase.rpc("case_is_assigned_doctor", { p_case: caseId });
+      if (!okDoc) redirect("/cases");
+      mode = "doctor";
+    }
+  } else {
+    const { data: d } = await supabase.from("patient_cases").select("id").eq("patient_id", user.id).eq("status", "draft").eq("engine", true).maybeSingle();
+    if (d) caseId = d.id;
+    else {
+      let created = await supabase.from("patient_cases").insert({ patient_id: user.id, engine: true, lang, config_version: version }).select("id").single();
+      if (created.error) created = await supabase.from("patient_cases").select("id").eq("patient_id", user.id).eq("status", "draft").eq("engine", true).single() as any;
+      if (!created.data) throw new Error(created.error?.message ?? "Could not start a case");
+      caseId = created.data.id;
+      const { data: prof } = await supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle();
+      const st = newState(lang);
+      if (prof?.full_name) st.answers.global.p_name = prof.full_name;
+      if (prof?.phone) st.answers.global.p_phone = prof.phone;
+      st.answers[st.complaints[0].id] = {};
+      st.meta.started_at = new Date().toISOString();
+      await supabase.rpc("save_case_state", { p_case: caseId, p_state: { ...st, config_version: version } });
+    }
+  }
+  const { state, updatedAt } = await loadState(supabase, caseId, lang);
   return (
-    <Shell>
-      <h1 className="text-gradient mb-2 text-[1.75rem] font-bold sm:text-4xl">Case taking</h1>
-      <p className="mb-6 text-sm text-slate-500">Information collected here is for clinician review. It is not a diagnosis or prescription.</p>
-      {sp.saved && <p className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">Draft saved.</p>}
-      {sp.error && <p className="alert-error">Please answer all required questions.</p>}
-      <CaseForm questions={questions} options={options} rules={rules} initial={initial} action={save} />
+    <Shell wide>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold text-teal-800 dark:text-teal-300">{tr(config.engine.ui.title, lang)}</h1>
+          <p className="muted text-xs">{ui(config, "disclaimer", lang)}</p>
+        </div>
+        <Link href={mode === "doctor" ? `/cases/${caseId}` : "/cases"} className="btn-outline btn-sm">{mode === "doctor" ? ui(config, "back_to_case", lang) : lang === "bn" ? "আমার কেসগুলো" : "My cases"}</Link>
+      </div>
+      <CaseEngine config={config} caseId={caseId} userId={user.id} initial={state} serverUpdatedAt={updatedAt} mode={mode} />
     </Shell>
   );
 }

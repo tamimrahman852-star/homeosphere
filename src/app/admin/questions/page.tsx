@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { flash } from "@/lib/flash";
 import SubmitButton from "@/components/SubmitButton";
@@ -38,6 +39,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <Shell>
       <h1 className="text-gradient mb-6 text-[1.75rem] font-bold sm:text-4xl">Question Builder</h1>
+      <Link href="/admin/questions/bank" className="card card-hover mb-4 flex items-center justify-between gap-3 text-sm"><span><b>Case-taking question bank (JSON engine)</b><br /><span className="muted">Edit the questions, options, conditions, alerts and flow used by /cases/new. Changes apply instantly.</span></span><span className="btn btn-sm">Open</span></Link>
+      <p className="muted mb-3 text-xs">Legacy question list (older cases only):</p>
       {error && <p className="alert-error">{error}</p>}
       <form action={addQuestion} className="grid gap-2 card">
         <select name="category_id" required className={inp}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.label_bn}</option>)}</select>
