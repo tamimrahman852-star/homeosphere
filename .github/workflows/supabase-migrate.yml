@@ -36,7 +36,7 @@ jobs:
           code=$?
           cat out.txt | sed "s|$SUPABASE_DB_PASSWORD|[pw]|g"
           if [ $code -ne 0 ]; then
-            msg=$(tail -c 120 out.txt | tr '\n' ' ' | sed "s|$SUPABASE_DB_PASSWORD|[pw]|g")
+            msg=$( (grep -m1 -E "ERROR|error:" out.txt; tail -c 60 out.txt) | head -c 130 | tr '\n' ' ' | sed "s|$SUPABASE_DB_PASSWORD|[pw]|g")
             gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=failure -f context=supabase-migrate -f description="$msg" || true
             exit $code
           fi
