@@ -57,7 +57,7 @@ jobs:
             supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" &&
             if [ -n "$REVERT" ]; then supabase migration repair --status reverted $REVERT --password "$SUPABASE_DB_PASSWORD"; fi &&
             if [ -n "$MARK" ]; then supabase migration repair --status applied $MARK --password "$SUPABASE_DB_PASSWORD"; fi &&
-            supabase db push --password "$SUPABASE_DB_PASSWORD"
+            supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
           } > out.txt 2>&1
           code=$?
           cat out.txt | sed "s|$SUPABASE_DB_PASSWORD|[pw]|g"
