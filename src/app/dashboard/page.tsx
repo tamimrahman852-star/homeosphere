@@ -12,6 +12,9 @@ export default async function Dashboard() {
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
   const { data: cases } = await supabase.from("patient_cases").select("id,status,created_at").eq("patient_id", user!.id).order("created_at", { ascending: false }).limit(5);
   const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isSuper } = await supabase.rpc("has_role", { role_code: "super_admin" });
+  const { data: isFinance } = await supabase.rpc("can_finance");
+  const { data: duty } = await supabase.from("staff_duties").select("duties").eq("user_id", user!.id).maybeSingle();
   const { data: roleRows } = await supabase.from("user_roles").select("roles(code)").eq("user_id", user!.id);
   const roles = new Set((roleRows ?? []).map((r: any) => r.roles?.code));
   const staffVisible = (code: string) => isAdmin || roles.has(code);
@@ -49,7 +52,8 @@ export default async function Dashboard() {
         <form action="/auth/signout" method="post"><SubmitButton className="btn-outline">Logout</SubmitButton></form>
       </div>
       <Section title="Care" items={patient} /><Section title="Learning & admission" items={edu} /><Section title="Professional" items={staff.filter((x) => x.href === "/practitioner" || staffVisible(x.href === "/teacher" ? "teacher" : "college_admin"))} />
-      {isAdmin && <Section title="Administration" items={admin} />}<Section title="General" items={common} />
+      {duty && <div className="card mt-6 text-sm"><b className="block">আপনার দায়িত্ব</b><p className="whitespace-pre-line">{duty.duties}</p></div>}
+      {isAdmin ? <Section title="Administration" items={isSuper ? [{ href: "/admin/staff", label: "Staff", desc: "Admins & duties", icon: ShieldCheck }, ...admin] : admin} /> : isFinance ? <Section title="Finance" items={[{ href: "/admin/settings", label: "Finance", desc: "Payments & refunds", icon: CreditCard }]} /> : null}<Section title="General" items={common} />
       <section className="mt-8"><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Recent cases</h2>
         <div className="space-y-2">{cases?.map((c) => <div key={c.id} className="card !p-3 flex items-center justify-between text-sm"><span>{new Date(c.created_at).toLocaleString()}</span><span className="flex items-center gap-3"><span className="badge">{c.status}</span>{c.status !== "draft" && <Link className="font-medium text-teal-700 hover:underline dark:text-teal-300" href={`/cases/${c.id}`}>View / print</Link>}</span></div>)}{!cases?.length && <p className="text-sm text-slate-500">No cases yet.</p>}</div></section>
     </Shell>

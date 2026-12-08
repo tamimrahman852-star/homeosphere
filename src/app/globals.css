@@ -18,6 +18,12 @@ body {
   .field { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
   .card { @apply rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm backdrop-blur transition dark:border-slate-800 dark:bg-slate-900/70; }
   .badge { @apply inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-900/40 dark:text-teal-200; }
+  .section-title { @apply mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500; }
+  .muted { @apply text-slate-500 dark:text-slate-400; }
+  .card-hover { @apply hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-lg; }
+  .btn-sm { @apply !px-3 !py-1 text-xs; }
+  .btn-ok { @apply !from-green-600 !to-green-700; }
+  .btn-danger { @apply !from-red-600 !to-red-700; }
   .tile { @apply card flex flex-col gap-2 hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-lg; }
 }
 @keyframes nav { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
