@@ -37,13 +37,17 @@ jobs:
       - name: Diagnose (optional)
         if: ${{ inputs.diagnose != '' }}
         run: |
-          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" > diag.txt 2>&1
-          echo "== migration list ==" >> diag.txt
-          supabase migration list --password "$SUPABASE_DB_PASSWORD" >> diag.txt 2>&1
-          echo "== tables ==" >> diag.txt
-          supabase inspect db table-stats --linked --password "$SUPABASE_DB_PASSWORD" >> diag.txt 2>&1
-          sed -i "s|$SUPABASE_DB_PASSWORD|[pw]|g" diag.txt
-          gh issue create --repo ${{ github.repository }} --title "DB diagnosis" --body "$(cat diag.txt)"
+          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" > /dev/null 2>&1
+          URL=$(cat supabase/.temp/pooler-url)
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          T=$(psql "$URL" -Atc "select string_agg(table_name, ',' order by table_name) from information_schema.tables where table_schema='public'" 2>&1 | tr -d '\n')
+          M=$(psql "$URL" -Atc "select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations" 2>&1 | tr -d '\n')
+          echo "tables: $T"; echo "migrations: $M"
+          i=0
+          for chunk in $(echo "T:$T | M:$M" | fold -w 120 | head -8 | tr ' ' '_'); do
+            i=$((i+1))
+            gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=success -f context="diag-$i" -f description="$chunk" || true
+          done
       - name: Link, repair (optional), push
         if: ${{ inputs.diagnose == '' }}
         run: |
