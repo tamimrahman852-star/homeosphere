@@ -1,29 +1,40 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { flash } from "@/lib/flash";
+import { siteUrl } from "@/lib/site";
+import { Shell } from "@/components/Shell";
+import SubmitButton from "@/components/SubmitButton";
 async function register(fd: FormData) {
   "use server";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
-    email: String(fd.get("email")), password: String(fd.get("password")),
-    options: { data: { full_name: String(fd.get("full_name")) } },
+    email: String(fd.get("email")).trim(), password: String(fd.get("password")),
+    options: { data: { full_name: String(fd.get("full_name")).trim(), phone: String(fd.get("phone") ?? "").trim() }, emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
-  if (error) redirect("/register?error=" + encodeURIComponent(error.message));
-  redirect(data.session ? "/dashboard" : "/login?error=" + encodeURIComponent("Check your email to verify your account, then login."));
+  if (error) { await flash("error", error.message); redirect("/register"); }
+  if (data.session) { await flash("success", "Account created. Welcome! / অ্যাকাউন্ট তৈরি হয়েছে"); redirect("/dashboard"); }
+  await flash("info", "Account created. Check your email and click the verification link, then login.");
+  await flash("success", "Saved successfully / সংরক্ষিত হয়েছে");
+  redirect("/login");
 }
-export default async function Register({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Register() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect("/dashboard");
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-semibold text-brand">Register / নিবন্ধন</h1>
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <form action={register} className="space-y-3">
-        <input name="full_name" required placeholder="Full name" className="w-full rounded border p-2 text-slate-900" />
-        <input name="email" type="email" required placeholder="Email" className="w-full rounded border p-2 text-slate-900" />
-        <input name="password" type="password" minLength={8} required placeholder="Password (min 8)" className="w-full rounded border p-2 text-slate-900" />
-        <button className="w-full rounded bg-brand p-2 text-white">Create account</button>
-      </form>
-      <p className="mt-4 text-sm">Have an account? <Link className="text-accent underline" href="/login">Login</Link></p>
-    </main>
-  );
+    <Shell>
+      <div className="mx-auto max-w-md"><div className="card !p-8">
+        <h1 className="text-2xl font-bold">Create account / নিবন্ধন</h1>
+        <p className="mb-6 mt-1 text-sm text-slate-500">Patients and students register here.</p>
+        <form action={register} className="space-y-3">
+          <input name="full_name" required placeholder="Full name" className="field" />
+          <input name="email" type="email" required autoComplete="email" placeholder="Email" className="field" />
+          <input name="phone" type="tel" placeholder="Phone (optional)" className="field" />
+          <input name="password" type="password" minLength={8} required autoComplete="new-password" placeholder="Password (min 8)" className="field" />
+          <SubmitButton className="btn w-full">Create account</SubmitButton>
+        </form>
+        <p className="mt-5 text-sm text-slate-500">Have an account? <Link className="font-semibold text-teal-700 hover:underline dark:text-teal-300" href="/login">Login</Link></p>
+      </div></div>
+    </Shell>);
 }

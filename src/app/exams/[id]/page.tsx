@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
+import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { Shell } from "@/components/Shell";
 export const dynamic = "force-dynamic";
@@ -9,7 +11,9 @@ async function submit(fd: FormData) {
   const answers: Record<string, number> = {};
   for (const [k, v] of fd.entries()) if (k.startsWith("q_")) answers[k.slice(2)] = Number(v);
   const { error } = await supabase.rpc("submit_exam", { p_exam: id, p_answers: answers });
-  redirect(error ? "/learn" : "/exams/" + id + "?done=1");
+  if (error) { await flash("error", error.message.includes("duplicate") ? "You already took this exam." : "Could not submit exam."); redirect("/learn"); }
+  await flash("success", "Exam submitted. Your score is below.");
+  redirect("/exams/" + id);
 }
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string }> }) {
   const { id } = await params; const { done } = await searchParams;
@@ -23,7 +27,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <Shell title={exam?.title ?? "Exam"}>
       <form action={submit} className="space-y-4"><input type="hidden" name="exam" value={id} />
-        {qs?.map((q) => <fieldset key={q.id} className="rounded border p-3 text-sm"><legend className="font-medium">{q.prompt}</legend>{(q.options as string[]).map((o, i) => <label key={i} className="block"><input type="radio" required name={`q_${q.id}`} value={i} /> {o}</label>)}</fieldset>)}
-        <button className="rounded bg-brand px-4 py-2 text-white">Submit (one attempt only)</button></form>
+        {qs?.map((q) => <fieldset key={q.id} className="card !p-3 text-sm"><legend className="font-medium">{q.prompt}</legend>{(q.options as string[]).map((o, i) => <label key={i} className="block"><input type="radio" required name={`q_${q.id}`} value={i} /> {o}</label>)}</fieldset>)}
+        <SubmitButton className="btn">Submit (one attempt only)</SubmitButton></form>
     </Shell>);
 }

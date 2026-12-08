@@ -16,10 +16,10 @@ Patient profile, medical history, medications, allergies, follow-ups, printable 
 ## Not built yet
 bKash and Nagad automatic APIs (need approved merchant credentials), SMS sending, S3/CloudFront (Supabase Storage is used), full Bengali translation of every page, college-admin portal, drag-and-drop question ordering, per-feature automated tests.
 
-Apply migrations 0001..0010 in order. This platform does not diagnose or prescribe.
+Apply migrations 0001..0011 in order. This platform does not diagnose or prescribe.
 
 ## Auto deploy (push to GitHub = update everything)
 - **Website:** connect the repo to Vercel once; every push to `main` redeploys.
 - **Database:** `.github/workflows/supabase-migrate.yml` runs `supabase db push` whenever files in `supabase/migrations/` change. Add new changes as NEW numbered files (e.g. `0011_xxx.sql`); never edit an already-applied migration.
 - GitHub repo -> Settings -> Secrets and variables -> Actions -> add: `SUPABASE_ACCESS_TOKEN` (supabase.com/dashboard/account/tokens), `SUPABASE_DB_PASSWORD` (the database password you set when creating the project), `SUPABASE_PROJECT_REF` (`ogchegmywolokresqitt`).
-- If you already ran 0001..0010 by hand in the SQL editor, run the workflow once manually (Actions -> Supabase migrate -> Run workflow) with `mark_applied_up_to` = `0001 0002 0003 0004 0005 0006 0007 0008 0009 0010`. If you have not run them yet, skip this and just let the workflow apply them.
+- If you already ran 0001..0011 by hand in the SQL editor, run the workflow once manually (Actions -> Supabase migrate -> Run workflow) with `mark_applied_up_to` = `0001 0002 0003 0004 0005 0006 0007 0008 0009 0010`. If you have not run them yet, skip this and just let the workflow apply them.

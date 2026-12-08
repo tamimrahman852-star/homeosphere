@@ -1,25 +1,34 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { flash } from "@/lib/flash";
+import { Shell } from "@/components/Shell";
+import SubmitButton from "@/components/SubmitButton";
 async function login(fd: FormData) {
   "use server";
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
-  if (error) redirect("/login?error=" + encodeURIComponent(error.message));
+  const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email")).trim(), password: String(fd.get("password")) });
+  if (error) { await flash("error", error.message === "Invalid login credentials" ? "Wrong email or password." : error.message); redirect("/login"); }
+  await flash("success", "Logged in successfully / সফলভাবে লগইন হয়েছে");
+  await flash("success", "Logged in");
   redirect("/dashboard");
 }
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Login() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect("/dashboard");
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-semibold text-brand">Login / লগইন</h1>
-      {error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <form action={login} className="space-y-3">
-        <input name="email" type="email" required placeholder="Email" className="w-full rounded border p-2 text-slate-900" />
-        <input name="password" type="password" required placeholder="Password" className="w-full rounded border p-2 text-slate-900" />
-        <button className="w-full rounded bg-brand p-2 text-white">Login</button>
-      </form>
-      <p className="mt-4 text-sm">No account? <Link className="text-accent underline" href="/register">Register</Link></p>
-    </main>
-  );
+    <Shell>
+      <div className="mx-auto max-w-md"><div className="card !p-8">
+        <h1 className="text-2xl font-bold">Welcome back / লগইন</h1>
+        <p className="mb-6 mt-1 text-sm text-slate-500">Sign in to continue to your dashboard.</p>
+        <form action={login} className="space-y-3">
+          <input name="email" type="email" required autoComplete="email" placeholder="Email" className="field" />
+          <input name="password" type="password" required autoComplete="current-password" placeholder="Password" className="field" />
+          <SubmitButton className="btn w-full">Login</SubmitButton>
+        </form>
+        <p className="mt-4 text-sm"><Link className="text-teal-700 hover:underline dark:text-teal-300" href="/forgot-password">Forgot password?</Link></p>
+        <p className="mt-2 text-sm text-slate-500">No account? <Link className="font-semibold text-teal-700 hover:underline dark:text-teal-300" href="/register">Register</Link></p>
+      </div></div>
+    </Shell>);
 }

@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
+import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { Shell } from "@/components/Shell";
 export const dynamic = "force-dynamic";
@@ -14,6 +16,7 @@ async function upload(fd: FormData) {
   const { error } = await supabase.storage.from("medical-files").upload(path, f, { contentType: f.type });
   if (error) redirect("/documents?error=" + encodeURIComponent(error.message));
   await supabase.from("medical_files").insert({ user_id: user.id, path, original_name: f.name.slice(0, 120) });
+  await flash("success", "File uploaded");
   redirect("/documents");
 }
 async function remove(fd: FormData) {
@@ -22,6 +25,7 @@ async function remove(fd: FormData) {
   const path = String(fd.get("path"));
   await supabase.storage.from("medical-files").remove([path]);
   await supabase.from("medical_files").delete().eq("path", path);
+  await flash("success", "File deleted");
   redirect("/documents");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -31,8 +35,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!user) redirect("/login");
   const { data } = await supabase.from("medical_files").select("*").order("created_at", { ascending: false });
   const files = await Promise.all((data ?? []).map(async (f) => ({ ...f, url: (await supabase.storage.from("medical-files").createSignedUrl(f.path, 300)).data?.signedUrl })));
-  return (<Shell title="Medical Documents (private)">{error && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-    <form action={upload} className="mb-4 flex gap-2"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required /><button className="rounded bg-brand px-3 text-white">Upload</button></form>
-    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="flex justify-between rounded border p-2 text-sm"><a className="text-accent underline" href={f.url}>{f.original_name}</a>
-      <form action={remove}><input type="hidden" name="path" value={f.path} /><button className="rounded border px-2">Delete</button></form></li>)}</ul></Shell>);
+  return (<Shell title="Medical Documents (private)">{error && <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <form action={upload} className="mb-4 flex gap-2"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required /><SubmitButton className="btn !py-1.5">Upload</SubmitButton></form>
+    <ul className="space-y-2">{files.map((f) => <li key={f.id} className="flex justify-between card !p-3 text-sm"><a className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300" href={f.url}>{f.original_name}</a>
+      <form action={remove}><input type="hidden" name="path" value={f.path} /><SubmitButton className="btn-outline !px-3 !py-1">Delete</SubmitButton></form></li>)}</ul></Shell>);
 }
