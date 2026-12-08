@@ -5,12 +5,19 @@ on:
     paths: ["supabase/migrations/**"]
   workflow_dispatch:
     inputs:
+      diagnose:
+        description: "Post list of existing tables + migration history as an issue (no changes made)"
+        required: false
+      revert_versions:
+        description: "ONE-TIME: mark these versions as NOT applied so db push runs them (e.g. 0005 0006)"
+        required: false
       mark_applied_up_to:
         description: "ONE-TIME: mark these already-run migrations as applied (e.g. 0001 0002 0003). Leave empty normally."
         required: false
 permissions:
   contents: read
   statuses: write
+  issues: write
 jobs:
   migrate:
     runs-on: ubuntu-latest
@@ -19,17 +26,31 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       MARK: ${{ inputs.mark_applied_up_to }}
+      REVERT: ${{ inputs.revert_versions }}
+      DIAG: ${{ inputs.diagnose }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: 2.40.7
+      - name: Diagnose (optional)
+        if: ${{ inputs.diagnose != '' }}
+        run: |
+          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" > diag.txt 2>&1
+          echo "== migration list ==" >> diag.txt
+          supabase migration list --password "$SUPABASE_DB_PASSWORD" >> diag.txt 2>&1
+          echo "== tables ==" >> diag.txt
+          supabase inspect db table-stats --linked --password "$SUPABASE_DB_PASSWORD" >> diag.txt 2>&1
+          sed -i "s|$SUPABASE_DB_PASSWORD|[pw]|g" diag.txt
+          gh issue create --repo ${{ github.repository }} --title "DB diagnosis" --body "$(cat diag.txt)"
       - name: Link, repair (optional), push
+        if: ${{ inputs.diagnose == '' }}
         run: |
           set +e
           {
             supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" &&
+            if [ -n "$REVERT" ]; then supabase migration repair --status reverted $REVERT --password "$SUPABASE_DB_PASSWORD"; fi &&
             if [ -n "$MARK" ]; then supabase migration repair --status applied $MARK --password "$SUPABASE_DB_PASSWORD"; fi &&
             supabase db push --password "$SUPABASE_DB_PASSWORD"
           } > out.txt 2>&1
