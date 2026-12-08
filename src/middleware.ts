@@ -16,7 +16,7 @@ export async function middleware(req: NextRequest) {
   });
   const { data: { user } } = await supabase.auth.getUser();
   const p = req.nextUrl.pathname;
-  if (!user && ["/dashboard","/cases","/admin","/learn","/teacher","/profile","/appointments","/documents","/notifications","/support","/followups","/my","/practitioner","/exams","/repertory","/college","/reset-password"].some((x) => p === x || p.startsWith(x + "/"))) {
+  if (!user && ["/dashboard","/cases","/admin","/learn","/teacher","/profile","/appointments","/documents","/notifications","/support","/followups","/my","/practitioner","/exams","/college","/reset-password"].some((x) => p === x || p.startsWith(x + "/"))) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
   return res;
