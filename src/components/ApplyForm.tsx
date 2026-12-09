@@ -11,6 +11,9 @@ const LEVELS = ["SSC / Dakhil", "HSC / Alim", "Diploma", "Honours / Bachelor", "
 const blank = (): Edu => ({ level: "", institute: "", board: "", group: "", year: "", gpa: "" });
 const PERSONAL = ["name_en", "name_bn", "father_name", "mother_name", "dob", "gender", "whatsapp", "guardian_phone", "address", "current_institute"] as const;
 
+/** Defined at module level on purpose: a component declared inside another component is re-created on every render, which remounts the inputs and closes the mobile keyboard after each letter. */
+const L = ({ t, children, wide }: { t: string; children: React.ReactNode; wide?: boolean }) => <label className={`grid gap-1 text-sm font-medium ${wide ? "sm:col-span-2" : ""}`}>{t}{children}</label>;
+
 export default function ApplyForm({ action, courseId, admissionId, def, answers = {}, fields, bn, submitLabel, draftKey }: {
   action: (fd: FormData) => Promise<Result>; courseId: string; admissionId?: string; def: Def; answers?: Record<string, string>; fields: Field[]; bn: boolean; submitLabel?: string; draftKey?: string;
 }) {
@@ -66,7 +69,6 @@ export default function ApplyForm({ action, courseId, admissionId, def, answers 
       router.push(r?.redirect ?? "/my/admissions");
     });
   };
-  const L = ({ t, children, wide }: { t: string; children: React.ReactNode; wide?: boolean }) => <label className={`grid gap-1 text-sm font-medium ${wide ? "sm:col-span-2" : ""}`}>{t}{children}</label>;
   const bind = (k: string) => ({ value: v[k] ?? "", onChange: (e: React.ChangeEvent<any>) => set(k, e.target.value) });
 
   return (
