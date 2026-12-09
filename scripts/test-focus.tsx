@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Regression: typing must not remount inputs (that closes the phone keyboard after every letter).
 import Module from "module";
 const orig = (Module as any)._load;
