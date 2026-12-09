@@ -5,26 +5,29 @@ import { createClient } from "@/lib/supabase/server";
 import { flash } from "@/lib/flash";
 import { Shell } from "@/components/Shell";
 import ApplyForm from "@/components/ApplyForm";
+import AdmissionSteps from "@/components/AdmissionSteps";
 import { siteLang } from "@/lib/caseServer";
 export const dynamic = "force-dynamic";
 
-async function apply(fd: FormData) {
+async function apply(fd: FormData): Promise<{ error?: string; redirect?: string }> {
   "use server";
   const id = String(fd.get("course"));
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) { await flash("info", "Please login or register to apply."); redirect("/login"); }
+  if (!user) return { redirect: "/login" };
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   let education: unknown = [];
   try { education = JSON.parse(s("education")); } catch {}
   const profile = { name_en: s("name_en"), name_bn: s("name_bn"), father_name: s("father_name"), mother_name: s("mother_name"), dob: s("dob"), gender: s("gender"), whatsapp: s("whatsapp"), guardian_phone: s("guardian_phone"), address: s("address"), current_institute: s("current_institute"), education };
   const answers: Record<string, string> = { _note: s("note") };
   for (const [k, v] of fd.entries()) if (k.startsWith("f_") && typeof v === "string") answers[k.slice(2)] = v;
-  const { error } = await supabase.rpc("apply_course", { p_course: id, p_profile: profile, p_answers: answers });
-  if (error && error.message.includes("duplicate")) { await flash("info", "You have already applied for this course."); redirect("/my/admissions"); }
-  if (error) { await flash("error", error.message.replace(/^.*?:\s*/, "")); redirect(`/courses/${id}`); }
-  await flash("success", "Application submitted. Next: pay the fee. / আবেদন জমা হয়েছে, এবার ফি জমা দিন।");
-  redirect("/my/admissions");
+  const { data, error } = await supabase.rpc("apply_course", { p_course: id, p_profile: profile, p_answers: answers });
+  if (error) {
+    if (error.message.includes("duplicate")) return { redirect: "/my/admissions" };
+    return { error: error.message };
+  }
+  await flash("success", "Application saved. Now complete the payment. / আবেদন সংরক্ষিত হয়েছে, এবার পেমেন্ট সম্পন্ন করুন।");
+  return { redirect: `/my/admissions/${data}` };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -66,6 +69,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {!user ? <div className="card text-sm">{T("আবেদন করতে ", "Please ")}<Link className="link font-semibold" href="/login">{T("লগইন", "login")}</Link>{T(" বা ", " or ")}<Link className="link font-semibold" href="/register">{T("রেজিস্টার করুন", "register")}</Link>{T("।", " to apply.")}</div>
         : mine ? <div className="card text-sm">{T("আপনি আবেদন করেছেন। অবস্থা: ", "You have already applied. Status: ")}<b>{mine.status}</b>. <Link className="link font-semibold" href="/my/admissions">{T("আমার ভর্তি", "Open my admissions")}</Link></div>
         : closed ? <div className="card text-sm font-semibold text-amber-700">{seats === 0 ? T("আসন পূর্ণ হয়ে গেছে।", "All seats are taken.") : T("এই কোর্সে এখন ভর্তি বন্ধ।", "Admissions are closed for this course.")}</div>
-        : <ApplyForm action={apply} courseId={c.id} def={def} fields={(fields as any[]) ?? []} bn={bn} />}
+        : <><AdmissionSteps current={1} bn={bn} /><ApplyForm action={apply} courseId={c.id} def={def} fields={(fields as any[]) ?? []} bn={bn} draftKey={`apply-draft:${user.id}:${c.id}`} /></>}
     </Shell>);
 }

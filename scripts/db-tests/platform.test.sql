@@ -60,7 +60,7 @@ select tt.chk((select count(*) from enrollments where student_id='00000000-0000-
 -- manual course: paid but stays submitted until admin approves
 select tt.as_user('00000000-0000-0000-0000-0000000000b1');
 select apply_course('c0000000-0000-4000-8000-000000000002','{"name_en":"S One","whatsapp":"01711111111","dob":"2000-01-01","gender":"male","address":"Dhaka","education":[{"level":"SSC","institute":"XY School","year":"2015"}]}','{}');
-select submit_payment((select i.id from invoices i join admissions a on a.id=i.admission_id where a.course_id='c0000000-0000-4000-8000-000000000002' and i.student_id='00000000-0000-0000-0000-0000000000b1'),'nagad','0171','TXN2');
+select submit_payment((select i.id from invoices i join admissions a on a.id=i.admission_id where a.course_id='c0000000-0000-4000-8000-000000000002' and i.student_id='00000000-0000-0000-0000-0000000000b1'),'nagad','01711111111','TXN2');
 select tt.as_user('00000000-0000-0000-0000-0000000000ad');
 select tt.chk(tt.fails($$select review_admission((select id from admissions where course_id='c0000000-0000-4000-8000-000000000002'), true, null)$$), 'cannot approve before payment verified');
 select review_payment((select id from payments where transaction_id='TXN2'), true);
@@ -68,6 +68,28 @@ select tt.chk((select status from admissions where course_id='c0000000-0000-4000
 select review_admission((select id from admissions where course_id='c0000000-0000-4000-8000-000000000002'), true, null);
 select tt.chk((select count(*) from enrollments where course_id='c0000000-0000-4000-8000-000000000002')=1, 'admin approval enrols');
 select tt.chk((select count(*) from student_profiles)=3, 'admin can read student profiles');
+
+
+-- payment + edit flow (student 3 on manual course B)
+select tt.as_user('00000000-0000-0000-0000-0000000000b3');
+insert into ctx select 'adm3', apply_course('c0000000-0000-4000-8000-000000000002','{"name_en":"S Three","whatsapp":"01733333333","dob":"2001-01-01","gender":"male","address":"Dhaka","education":[{"level":"HSC","institute":"YZ College","year":"2018"}]}','{}')::text;
+select update_application((select v::uuid from ctx where k='adm3'),'{"name_en":"S Three Edited","whatsapp":"01733333333","dob":"2001-01-01","gender":"male","address":"Chittagong","education":[{"level":"HSC","institute":"YZ College","year":"2018"},{"level":"SSC / Dakhil","institute":"AB School","year":"2016"}]}','{"_note":"edited"}');
+select tt.chk((select name_en||address from (select a.name_en, a.profile_snapshot->>'address' as address from admissions a where a.id=(select v::uuid from ctx where k='adm3')) x)='S Three EditedChittagong' and (select jsonb_array_length(education_snapshot) from admissions where id=(select v::uuid from ctx where k='adm3'))=2, 'student can edit application before payment');
+select tt.chk((select education from student_profiles where user_id='00000000-0000-0000-0000-0000000000b3') @> '[{"level":"SSC / Dakhil"}]'::jsonb, 'edited education saved to reusable profile');
+select tt.chk(tt.fails($$select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'bkash','01733333333','ab')$$), 'short transaction id rejected');
+select tt.chk(tt.fails($$select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'bkash','123','TXN3333')$$), 'invalid sender mobile rejected');
+select tt.chk(tt.fails($$select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'paypal','01733333333','TXN3333')$$), 'unknown method rejected');
+select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'bkash','017-3333 3333',' txn 3333 ');
+select tt.chk((select transaction_id from payments where user_id='00000000-0000-0000-0000-0000000000b3' and method='bkash')='TXN3333', 'transaction id normalised');
+select tt.chk(tt.fails($$select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'nagad','01733333333','TXN4444')$$), 'second pending payment rejected');
+select tt.chk(tt.fails($$select update_application((select v::uuid from ctx where k='adm3'),'{"name_en":"X Y","whatsapp":"01733333333","dob":"2001-01-01","gender":"male","address":"Dhaka","education":[{"level":"HSC","institute":"YZ College","year":"2018"}]}','{}')$$), 'cannot edit after payment submitted');
+select tt.as_user('00000000-0000-0000-0000-0000000000b1');
+select tt.chk(tt.fails($$select update_application((select v::uuid from ctx where k='adm3'),'{"name_en":"Hack Er","whatsapp":"01733333333","dob":"2001-01-01","gender":"male","address":"Dhaka","education":[{"level":"HSC","institute":"YZ College","year":"2018"}]}','{}')$$), 'cannot edit someone elses application');
+select tt.as_user('00000000-0000-0000-0000-0000000000ad');
+select review_payment((select id from payments where transaction_id='TXN3333'), false);
+select tt.as_user('00000000-0000-0000-0000-0000000000b3');
+select submit_payment((select i.id from invoices i where i.admission_id=(select v::uuid from ctx where k='adm3')),'nagad','01733333333','TXN5555');
+select tt.chk((select count(*) from payments where user_id='00000000-0000-0000-0000-0000000000b3')=2, 'student can resubmit after a rejected payment');
 
 -- dashboards
 select tt.as_user('00000000-0000-0000-0000-0000000000b1');

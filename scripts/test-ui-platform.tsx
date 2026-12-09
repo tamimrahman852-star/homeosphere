@@ -1,4 +1,7 @@
-// Smoke test: server-render the new chat and course-application UI.
+// Smoke test: server-render the new chat, course-application and payment UI.
+import Module from "module";
+const orig = (Module as any)._load;
+(Module as any)._load = function (req: string, ...a: any[]) { if (req === "next/navigation") return { useRouter: () => ({ push() {}, refresh() {} }) }; return orig.call(this, req, ...a); };
 (async () => {
   const React = (await import("react")).default; (globalThis as any).React = React;
   const { renderToString } = await import("react-dom/server");
@@ -13,9 +16,21 @@
   check(h.includes("কথোপকথন শুরু করুন"), "empty chat state in Bengali");
   const fields = [{ field_key: "batch", label_bn: "ব্যাচ", label_en: "Batch", type: "select", required: true, options: ["morning", "night"] }, { field_key: "why", label_bn: "কেন", label_en: "Why", type: "textarea", required: false, options: [] }];
   h = renderToString(React.createElement(ApplyForm as any, { action: () => {}, courseId: "cid", def: { name_en: "Rahim" }, fields, bn: false }));
-  check(h.includes("Education information") && h.includes("Passing year") && h.includes("Rahim"), "apply form shows personal + education sections with prefill");
-  check(h.includes("Batch") && h.includes("morning") && h.includes("name=\"f_batch\""), "admin-defined course questions rendered");
+  check(h.includes("Academic / education information") && h.includes("Passing year") && h.includes("Rahim"), "apply form shows personal + education sections with prefill");
+  check(h.includes("Batch *") && h.includes("morning") && h.includes("Why join") === false && h.includes("Why"), "admin-defined course questions rendered");
   h = renderToString(React.createElement(ApplyForm as any, { action: () => {}, courseId: "cid", def: { education: [{ level: "HSC / Alim", institute: "ABC", board: "", group: "", year: "2018", gpa: "" }] }, fields: [], bn: true }));
   check(h.includes("শিক্ষাগত তথ্য") && !h.includes("Course-specific"), "Bengali form without custom questions");
+  const { default: PaymentForm } = await import("../src/components/PaymentForm");
+  const { default: AdmissionSteps } = await import("../src/components/AdmissionSteps");
+  const methods = [{ id: "bkash", label: "bKash", number: "01700000000", color: "#e2136e", mobile: true }, { id: "bank", label: "Bank transfer", color: "#1e3a8a", mobile: false }, { id: "other", label: "Other", color: "#475569", mobile: false }];
+  h = renderToString(React.createElement(PaymentForm as any, { invoice: "i", amount: 500, methods, instructions: "Use Send Money", bn: false, action: async () => ({}) }));
+  check(h.includes("Choose a payment method") && h.includes("bKash") && h.includes("Bank transfer") && h.includes("Submit payment"), "payment page lists methods and submit button");
+  check(h.includes("Transaction ID"), "transaction id field present");
+  h = renderToString(React.createElement(PaymentForm as any, { invoice: "i", amount: 500, methods, instructions: "", bn: true, action: async () => ({}) }));
+  check(h.includes("পেমেন্ট মাধ্যম বেছে নিন") && h.includes("ট্রানজেকশন আইডি"), "payment page in Bengali");
+  h = renderToString(React.createElement(AdmissionSteps as any, { current: 2, bn: false }));
+  check(h.includes("Application form") && h.includes("Payment &amp; transaction ID") && h.includes("aria-current=\"step\""), "step tracker marks the current step");
+  h = renderToString(React.createElement(ApplyForm as any, { action: async () => ({}), courseId: "c", def: {}, fields: [], bn: false, draftKey: "k" }));
+  check(h.includes("Next: Payment"), "application form ends with Next: Payment button");
   process.exit(fails ? 1 : 0);
 })();
