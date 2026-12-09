@@ -65,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <form action={addRow} className="card mb-4 grid gap-3"><b className="text-base">{title}</b><input type="hidden" name="table" value={table} />{children}<SubmitButton className="btn w-full">Add</SubmitButton></form>);
   return (
     <Shell title="Admin">
-      <div className="mb-6 grid gap-2 sm:grid-cols-3"><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/applications">Teacher &amp; practitioner applications →</a><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/questions">Question Builder →</a><div className="card !p-3.5 text-sm"><span className="block text-xs text-slate-500">Invite accesses logged</span><b className="text-xl">{logCount ?? 0}</b></div></div>
+      <div className="mb-6 grid gap-2 sm:grid-cols-3"><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/courses">Course management (create, form, admissions) →</a><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/applications">Teacher &amp; practitioner applications →</a><a className="card card-hover !p-3.5 text-sm font-semibold" href="/admin/questions">Question Builder →</a><div className="card !p-3.5 text-sm"><span className="block text-xs text-slate-500">Invite accesses logged</span><b className="text-xl">{logCount ?? 0}</b></div></div>
       {error && <p className="alert-error">{error}</p>}
       
       <h2 className="h2">Submitted cases: assign to practitioner</h2>

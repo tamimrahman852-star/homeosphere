@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Shell, inp } from "@/components/Shell";
 import SubmitButton from "@/components/SubmitButton";
+import CaseChat from "@/components/CaseChat";
 import CaseSheetView, { AlertsBanner } from "@/components/CaseSheetView";
 import { createClient } from "@/lib/supabase/server";
 import { getConfig, loadState, siteLang, UUID_RE } from "@/lib/caseServer";
 import { buildSheet, sanitizeState, tr } from "@/lib/caseEngine";
-import { addFollowup, postMessage, reopenCase, saveClinician, sendToDoctor, setAppointment } from "../actions";
+import { addFollowup, reopenCase, saveClinician, sendToDoctor, setAppointment } from "../actions";
 export const dynamic = "force-dynamic";
 
 const STATUS: Record<string, [string, string]> = { none: ["ডাক্তারকে পাঠানো হয়নি", "Not sent to a doctor yet"], sent: ["ডাক্তারকে পাঠানো হয়েছে, পর্যালোচনার অপেক্ষায়", "Sent, waiting for review"], viewed: ["ডাক্তার কেসটি দেখেছেন", "Doctor has opened your case"], replied: ["ডাক্তার উত্তর দিয়েছেন", "Doctor replied"] };
@@ -45,16 +46,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     isOwner ? supabase.rpc("list_doctors") : Promise.resolve({ data: null }),
   ]);
   const doctorName = (docs as any[] | null)?.find((d) => d.user_id === c.doctor_id)?.full_name;
-  const Thread = (
-    <div className="space-y-2">
-      {msgs?.map((m) => (
-        <div key={m.id} className={`rounded-xl p-3 text-sm ${m.author_role === "doctor" ? "border border-teal-300 bg-teal-50 dark:bg-teal-900/20" : "border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40"}`}>
-          <p className="text-xs font-semibold">{m.author_role === "doctor" ? T("ডাক্তার", "Doctor") : T("রোগী", "Patient")} · <span className="font-normal muted">{new Date(m.created_at).toLocaleString()}</span></p>
-          <p className="mt-1 whitespace-pre-wrap break-words">{m.body}</p>
-        </div>
-      ))}
-      {!msgs?.length && <p className="muted text-sm">{T("এখনো কোনো বার্তা নেই।", "No messages yet.")}</p>}
-    </div>
+  const otherName = isOwner ? `${T("ডা. ", "Dr. ")}${doctorName ?? T("ডাক্তার", "Doctor")}` : (sheet.patient.find((r) => r.code === "p_name")?.text ?? T("রোগী", "Patient"));
+  const Chat = (
+    <CaseChat caseId={id} meId={user.id} myRole={isOwner ? "patient" : "doctor"} otherName={otherName} initial={(msgs as any[]) ?? []} bn={bn} height="h-[360px]" />
   );
   const AppointmentBox = appt && (
     <div className="card !p-3 text-sm"><b>{T("অ্যাপয়েন্টমেন্ট", "Appointment")}</b>: {new Date(appt.requested_at).toLocaleString()} · <span className="badge">{appt.status}</span>
@@ -88,8 +82,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <p className="muted text-xs">{T("শুধু আপনার নির্বাচিত ডাক্তার এই কেস দেখতে পারবেন।", "Only the doctor you choose can open this case.")}</p>
               </form>
             ) : (
-              <div className="card space-y-3"><b>{T("ডাক্তারের সঙ্গে যোগাযোগ", "Conversation with your doctor")}</b>{Thread}
-                <form action={postMessage} className="grid gap-2"><input type="hidden" name="case" value={id} /><textarea name="body" required maxLength={4000} placeholder={T("বার্তা লিখুন", "Write a message")} className={inp} /><SubmitButton className="btn-outline">{T("পাঠান", "Send")}</SubmitButton></form></div>
+              <div className="card space-y-2"><b>{T("ডাক্তারের সঙ্গে লাইভ চ্যাট", "Live chat with your doctor")}</b>{Chat}<Link href={`/chat/${id}`} className="link text-xs">{T("পূর্ণ পর্দায় খুলুন", "Open full screen")}</Link></div>
             )}
             <p className="muted text-xs">{T("এটি রোগ নির্ণয় বা ওষুধের পরামর্শ নয়। জরুরি অবস্থায় ", "This is not a diagnosis or prescription. In an emergency ")}{emergency}</p>
           </aside>
@@ -127,8 +120,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <aside className="space-y-3 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:self-start lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
           {AppointmentBox}
           {isDoctor && (
-            <div className="card space-y-3"><b>{T("রোগীকে উত্তর দিন", "Reply to patient")}</b>{Thread}
-              <form action={postMessage} className="grid gap-2"><input type="hidden" name="case" value={id} /><textarea name="body" required maxLength={4000} placeholder={T("আপনার পর্যালোচনা ও নির্দেশনা লিখুন", "Write your review and advice")} className={`${inp} min-h-[110px]`} /><SubmitButton className="btn">{T("উত্তর পাঠান", "Send reply")}</SubmitButton></form></div>
+            <div className="card space-y-2"><b>{T("রোগীর সঙ্গে লাইভ চ্যাট ও উত্তর", "Live chat & reply to patient")}</b>{Chat}<Link href={`/chat/${id}`} className="link text-xs">{T("পূর্ণ পর্দায় খুলুন", "Open full screen")}</Link></div>
           )}
           {isDoctor && (
             <form action={saveClinician} className="card grid gap-3"><input type="hidden" name="case" value={id} />

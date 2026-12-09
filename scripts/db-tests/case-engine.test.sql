@@ -78,7 +78,7 @@ insert into case_messages (case_id,author_id,author_role,body) values ('11111111
 select tt.chk(tt.fails($$insert into case_messages (case_id,author_id,author_role,body) values ('11111111-1111-4111-8111-111111111111','00000000-0000-0000-0000-00000000000d','patient','x')$$), 'doctor cannot post as patient');
 select tt.as_su();
 select tt.chk((select doctor_status from patient_cases where id='11111111-1111-4111-8111-111111111111')='replied', 'reply sets replied');
-select tt.chk((select count(*) from notifications where user_id='00000000-0000-0000-0000-00000000000a' and title like 'Doctor replied%')=1, 'patient notified of reply');
+select tt.chk((select count(*) from notifications where user_id='00000000-0000-0000-0000-00000000000a' and title like 'New message from your doctor%')=1, 'patient notified of reply');
 select tt.chk((select count(*) from notifications where user_id='00000000-0000-0000-0000-00000000000a' and title like 'Appointment confirmed%')=1, 'patient notified of appointment confirmation');
 
 -- patient: reads reply, cannot read clinician data, cannot reopen after reply, can message

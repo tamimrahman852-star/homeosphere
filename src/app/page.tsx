@@ -35,7 +35,7 @@ export default async function Home() {
         </div>
       </section>
       <section className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-4">
-        {[["/repertory", BookOpenText, "Repertory"], ["/colleges", Building2, "Colleges"], ["/practitioners", HeartPulse, "Practitioners"]].map(([h, I, l]: any) => (
+        {[["/repertory", BookOpenText, "Repertory"], ["/colleges", Building2, "Colleges (Soon)"], ["/practitioners", HeartPulse, "Practitioners"]].map(([h, I, l]: any) => (
           <Link key={h} href={h} className="card card-hover flex flex-col items-center gap-2 !p-3 text-center text-xs font-semibold sm:flex-row sm:!p-4 sm:text-left sm:text-sm"><span className="icon-chip"><I size={20} /></span>{l}</Link>))}
       </section>
       <h2 className="section-title !mt-10">Everything in one place</h2>

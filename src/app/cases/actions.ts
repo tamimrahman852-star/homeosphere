@@ -9,7 +9,7 @@ import { buildFlow, buildSheet, computeAlerts, consentBlocked, missingRequired, 
 type Res = { ok: boolean; error?: string; missing?: string[] };
 
 /** Validates on the server with the live config, then freezes a bilingual snapshot. */
-export async function submitCase(caseId: string, emergency = false): Promise<Res> {
+export async function submitCase(caseId: string, emergency = false, send?: { doctor: string; when?: string; message?: string }): Promise<Res> {
   if (!UUID_RE.test(caseId)) return { ok: false, error: "Invalid case" };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -30,7 +30,14 @@ export async function submitCase(caseId: string, emergency = false): Promise<Res
     status: "submitted", submitted_at: new Date().toISOString(), questionnaire_snapshot: snapshot, alerts, engine: true, config_version: version, meta: state.meta, updated_at: new Date().toISOString(),
   }).eq("id", caseId).eq("patient_id", user.id).eq("status", "draft");
   if (error) return { ok: false, error: error.message };
-  await flash("success", "Case submitted / কেস জমা হয়েছে");
+  if (send?.doctor) {
+    if (!UUID_RE.test(send.doctor)) return { ok: true, error: "Case submitted, but the doctor selection was invalid. Please choose a doctor on the case page." };
+    let when: string | null = null;
+    if (send.when) { const d = new Date(send.when); if (!isNaN(+d) && d > new Date()) when = d.toISOString(); }
+    const r = await supabase.rpc("send_case_to_doctor", { p_case: caseId, p_doctor: send.doctor, p_when: when, p_message: (send.message ?? "").slice(0, 4000) });
+    if (r.error) { await flash("error", "Case submitted, but sending to the doctor failed: " + r.error.message); revalidatePath("/cases"); return { ok: true }; }
+    await flash("success", "Case submitted and sent to your doctor / কেস জমা হয়ে ডাক্তারের কাছে গেছে");
+  } else await flash("success", "Case submitted / কেস জমা হয়েছে");
   revalidatePath("/cases");
   return { ok: true };
 }

@@ -13,8 +13,8 @@ import { submitCase } from "@/app/cases/actions";
 type QStep = Extract<Step, { kind: "q" }>;
 const opt = (on: boolean) => `flex w-full items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${on ? "border-teal-600 bg-teal-50 font-semibold dark:bg-teal-900/30" : "border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/50"}`;
 
-export default function CaseEngine({ config: cfg, caseId, userId, initial, serverUpdatedAt, mode }: {
-  config: Config; caseId: string; userId: string; initial: State; serverUpdatedAt: string | null; mode: "patient" | "doctor";
+export default function CaseEngine({ config: cfg, caseId, userId, initial, serverUpdatedAt, mode, doctors = [] }: {
+  config: Config; caseId: string; userId: string; initial: State; serverUpdatedAt: string | null; mode: "patient" | "doctor"; doctors?: { user_id: string; full_name: string; qualification?: string | null }[];
 }) {
   const router = useRouter();
   const [st, setSt] = useState<State>(initial);
@@ -24,6 +24,7 @@ export default function CaseEngine({ config: cfg, caseId, userId, initial, serve
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [doctor, setDoctor] = useState(""), [when, setWhen] = useState(""), [note, setNote] = useState("");
   const lang: Lang = st.lang;
   const t = (k: string) => ui(cfg, k, lang);
 
@@ -132,7 +133,7 @@ export default function CaseEngine({ config: cfg, caseId, userId, initial, serve
     dirty.current = true;
     const ok = await flush();
     if (!ok) { setBusy(false); setErr(t("save_failed")); return; }
-    const r = await submitCase(caseId, emergency);
+    const r = await submitCase(caseId, emergency, doctor ? { doctor, when: when ? new Date(when).toISOString() : undefined, message: note } : undefined);
     if (!r.ok) { setBusy(false); setErr(r.error ?? t("save_failed")); return; }
     await clearLocal(userId, caseId); dirty.current = false;
     router.push(`/cases/${caseId}`);
@@ -266,6 +267,20 @@ export default function CaseEngine({ config: cfg, caseId, userId, initial, serve
                   </dl>
                 </details>
               ))}
+              {mode === "patient" && (
+                <div className="space-y-2 rounded-xl border border-teal-200 bg-teal-50/60 p-3 dark:border-teal-800 dark:bg-teal-900/20">
+                  <b className="text-sm">{lang === "bn" ? "কোন ডাক্তারকে কেসটি দেখাতে চান? (ঐচ্ছিক)" : "Which doctor should review this case? (optional)"}</b>
+                  <select className="field" value={doctor} onChange={(e) => setDoctor(e.target.value)} aria-label="doctor">
+                    <option value="">{lang === "bn" ? "এখন না, পরে পাঠাব" : "Not now, I will send it later"}</option>
+                    {doctors.map((d) => <option key={d.user_id} value={d.user_id}>{d.full_name}{d.qualification ? ` — ${d.qualification}` : ""}</option>)}
+                  </select>
+                  {doctor && <>
+                    <label className="muted block text-xs">{lang === "bn" ? "অ্যাপয়েন্টমেন্ট নিতে চাইলে সময় (ঐচ্ছিক)" : "Request an appointment (optional)"}<input type="datetime-local" className="field mt-1" value={when} onChange={(e) => setWhen(e.target.value)} /></label>
+                    <textarea className="field" maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={lang === "bn" ? "ডাক্তারের জন্য বার্তা (ঐচ্ছিক)" : "Message for the doctor (optional)"} />
+                  </>}
+                  {!doctors.length && <p className="muted text-xs">{lang === "bn" ? "এখনো কোনো যাচাইকৃত ডাক্তার নেই।" : "No verified doctors are available yet."}</p>}
+                </div>
+              )}
               <p className="muted text-xs">{tr(cfg.engine.ui.disclaimer, lang)}</p>
             </div>
           )}

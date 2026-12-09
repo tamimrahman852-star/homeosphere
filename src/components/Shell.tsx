@@ -5,13 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { config } from "@/lib/config";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav, { DesktopNav, BottomNav } from "@/components/MobileNav";
-const L: Record<string, [string, string]> = { "/": ["Home", "হোম"], "/colleges": ["Colleges", "কলেজ"], "/courses": ["Courses", "কোর্স"], "/repertory": ["Repertory", "রেপার্টরি"], "/notices": ["Notices", "নোটিশ"], "/practitioners": ["Practitioners", "চিকিৎসক"] };
+const L: Record<string, [string, string]> = { "/": ["Home", "হোম"], "/colleges": ["Colleges (Soon)", "কলেজ (শীঘ্রই)"], "/courses": ["Courses", "কোর্স"], "/repertory": ["Repertory", "রেপার্টরি"], "/notices": ["Notices", "নোটিশ"], "/practitioners": ["Practitioners", "চিকিৎসক"] };
 async function setLang(fd: FormData) { "use server"; (await cookies()).set("lang", String(fd.get("l")), { path: "/", maxAge: 31536000 }); }
 export async function Shell({ title, subtitle, children, wide }: { title?: string; subtitle?: string; children: React.ReactNode; wide?: boolean }) {
   const bn = (await cookies()).get("lang")?.value !== "en";
   let user: { id: string } | null = null;
   try { user = (await (await createClient()).auth.getUser()).data.user; } catch {}
-  const items = Object.entries(L).map(([h, l]) => [h, bn ? l[1] : l[0]] as [string, string]);
+  const items = [...Object.entries(L).map(([h, l]) => [h, bn ? l[1] : l[0]] as [string, string]), ...(user ? [["/chat", bn ? "মেসেজ" : "Messages"] as [string, string]] : [])];
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/80 print:hidden">
@@ -45,7 +45,7 @@ export async function Shell({ title, subtitle, children, wide }: { title?: strin
         { href: "/", label: bn ? "হোম" : "Home", icon: "home" },
         { href: "/courses", label: bn ? "কোর্স" : "Courses", icon: "courses" },
         { href: "/repertory", label: bn ? "রেপার্টরি" : "Repertory", icon: "repertory" },
-        { href: "/notices", label: bn ? "নোটিশ" : "Notices", icon: "notices" },
+        user ? { href: "/chat", label: bn ? "মেসেজ" : "Messages", icon: "chat" as const } : { href: "/notices", label: bn ? "নোটিশ" : "Notices", icon: "notices" as const },
         user ? { href: "/dashboard", label: bn ? "অ্যাকাউন্ট" : "Account", icon: "account" } : { href: "/login", label: bn ? "লগইন" : "Login", icon: "login" },
       ]} />
       <footer className="border-t border-slate-200/70 bg-white/50 pb-[calc(var(--bottom-nav-h)+1.25rem)] pt-8 text-sm text-slate-500 backdrop-blur dark:border-slate-800 dark:bg-slate-950/40 sm:pb-8 print:hidden">

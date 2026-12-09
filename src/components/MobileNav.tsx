@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronRight, LogIn, LogOut, UserPlus, LayoutDashboard, Home, GraduationCap, Bell, UserRound, BookOpenText } from "lucide-react";
+import { Menu, X, ChevronRight, LogIn, LogOut, UserPlus, LayoutDashboard, Home, GraduationCap, Bell, UserRound, BookOpenText, MessageCircle } from "lucide-react";
 
 type Item = [href: string, label: string];
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
@@ -69,7 +69,7 @@ export default function MobileNav({ items, user, bn }: { items: Item[]; user: bo
 }
 
 /** App-style bottom tab bar for phones. */
-export function BottomNav({ items }: { items: { href: string; label: string; icon: "home" | "courses" | "repertory" | "notices" | "account" | "login" }[] }) {
+export function BottomNav({ items }: { items: { href: string; label: string; icon: "home" | "courses" | "repertory" | "notices" | "chat" | "account" | "login" }[] }) {
   const path = usePathname() ?? "/";
   return (
     <nav aria-label="Bottom navigation" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:hidden">
@@ -96,6 +96,7 @@ function Icon({ name }: { name: string }) {
   if (name === "courses") return <GraduationCap {...p} />;
   if (name === "repertory") return <BookOpenText {...p} />;
   if (name === "notices") return <Bell {...p} />;
+  if (name === "chat") return <MessageCircle {...p} />;
   if (name === "login") return <LogIn {...p} />;
   return <UserRound {...p} />;
 }

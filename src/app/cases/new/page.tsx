@@ -44,6 +44,7 @@ export default async function NewCase({ searchParams }: { searchParams: Promise<
     }
   }
   const { state, updatedAt } = await loadState(supabase, caseId, lang);
+  const { data: doctors } = mode === "patient" ? await supabase.rpc("list_doctors") : { data: [] };
   return (
     <Shell wide>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -53,7 +54,7 @@ export default async function NewCase({ searchParams }: { searchParams: Promise<
         </div>
         <Link href={mode === "doctor" ? `/cases/${caseId}` : "/cases"} className="btn-outline btn-sm">{mode === "doctor" ? ui(config, "back_to_case", lang) : lang === "bn" ? "আমার কেসগুলো" : "My cases"}</Link>
       </div>
-      <CaseEngine config={config} caseId={caseId} userId={user.id} initial={state} serverUpdatedAt={updatedAt} mode={mode} />
+      <CaseEngine config={config} caseId={caseId} userId={user.id} initial={state} serverUpdatedAt={updatedAt} mode={mode} doctors={(doctors as any[]) ?? []} />
     </Shell>
   );
 }

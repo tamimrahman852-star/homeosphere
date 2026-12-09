@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: adms } = await supabase.from("admissions").select("id,status,rejection_reason,courses(title),invoices(id,amount,status)").eq("student_id", user.id).order("created_at", { ascending: false });
+  const { data: adms } = await supabase.from("admissions").select("id,course_id,status,rejection_reason,courses(title),invoices(id,amount,status)").eq("student_id", user.id).order("created_at", { ascending: false });
   const { data: pays } = await supabase.from("payments").select("invoice_id,method,transaction_id,status").eq("user_id", user.id);
   const { data: groups } = await supabase.rpc("my_groups");
   const { data: st } = await supabase.from("website_settings").select("key,value").like("key", "pay_%");
@@ -32,7 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <Shell title="My Admissions">
       {error && <p className="alert-error">{error}</p>}
       <div className="space-y-4">{adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; const mine = pays?.filter((p) => p.invoice_id === inv?.id) ?? []; const pending = mine.some((p) => p.status === "pending");
-        return (<div key={a.id} className="card text-sm"><div className="mb-2 flex items-start justify-between gap-3"><b className="text-base leading-snug">{a.courses?.title}</b><span className="badge">{a.status}</span></div>{a.rejection_reason && ` (${a.rejection_reason})`}
+        return (<div key={a.id} className="card text-sm"><div className="mb-2 flex items-start justify-between gap-3"><b className="text-base leading-snug">{a.courses?.title}</b><span className="badge">{a.status}</span></div>
+          <ol className="mb-3 grid grid-cols-4 gap-1 text-center text-[11px] leading-tight">{[["Applied", true], ["Payment", inv?.status === "paid"], ["Verified", a.status === "approved"], ["Enrolled", a.status === "approved"]].map(([l, done], i) => <li key={i} className={`rounded-lg px-1 py-1.5 font-semibold ${a.status === "rejected" && i > 0 ? "bg-red-50 text-red-600 dark:bg-red-900/20" : done ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>{done ? "✓ " : ""}{l as string}</li>)}</ol>
+          {a.status === "approved" && <Link href={`/learn/${a.course_id}`} className="btn btn-sm mb-2 w-fit">Start learning →</Link>}{a.rejection_reason && ` (${a.rejection_reason})`}
           <p>Invoice ৳{inv?.amount}: <b>{inv?.status}</b></p>
           {mine.map((p, i) => <p key={i} className="text-xs">{p.method} {p.transaction_id}: {p.status}</p>)}
           {inv?.status === "unpaid" && !pending && (
