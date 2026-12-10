@@ -19,7 +19,7 @@ async function done(back: string, err: { message: string } | null | string, ok: 
 
 export async function saveCourse(fd: FormData) {
   const supabase = await guard();
-  const id = t(fd, "id"), back = id ? `/admin/courses/${id}` : "/admin/courses";
+  const id = t(fd, "id"), back = id ? `/admin/courses/${id}` : "/admin/courses/new";
   const fee = Number(t(fd, "fee") || 0), seats = t(fd, "seats") ? Number(t(fd, "seats")) : null;
   const start = nul(fd, "start_date"), end = nul(fd, "end_date");
   if (t(fd, "title").length < 3) return done(back, "Title must be at least 3 characters", "");
@@ -37,8 +37,8 @@ export async function saveCourse(fd: FormData) {
   }
   const { data, error } = await supabase.from("courses").insert(row).select("id").single();
   if (error || !data) return done(back, error ?? "Could not create", "");
-  await flash("success", "Course created. Now add the application form fields and instructors.");
-  redirect(`/admin/courses/${data.id}`);
+  await flash("success", "Course created. Next: assign an instructor and add application form questions.");
+  redirect(`/admin/courses/${data.id}?t=team`);
 }
 
 export async function deleteCourse(fd: FormData) {
@@ -93,16 +93,4 @@ export async function removeTeacher(fd: FormData) {
   const supabase = await guard();
   const { error } = await supabase.from("course_teachers").delete().eq("course_id", t(fd, "course")).eq("teacher_id", t(fd, "teacher"));
   return done(`/admin/courses/${t(fd, "course")}`, error, "Instructor removed");
-}
-export async function reviewAdmission(fd: FormData) {
-  const supabase = await createClient();
-  const ok = t(fd, "ok") === "1", reason = t(fd, "reason");
-  if (!ok && reason.length < 3) return done(`/admin/courses/${t(fd, "course")}`, "Please write a rejection reason", "");
-  const { error } = await supabase.rpc("review_admission", { p_adm: t(fd, "id"), p_ok: ok, p_reason: reason || null });
-  return done(`/admin/courses/${t(fd, "course")}`, error, ok ? "Approved and enrolled" : "Application rejected");
-}
-export async function reviewPayment(fd: FormData) {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("review_payment", { p_payment: t(fd, "id"), p_ok: t(fd, "ok") === "1" });
-  return done(`/admin/courses/${t(fd, "course")}`, error, t(fd, "ok") === "1" ? "Payment verified" : "Payment rejected");
 }

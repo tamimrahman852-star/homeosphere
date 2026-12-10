@@ -160,9 +160,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const f = view === "admin" ? a : st.finance ?? {};
     body = (<>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat href="/admin/courses" label={T("পেমেন্ট যাচাই বাকি", "Payments to verify")} value={f.payments ?? 0} icon={Wallet} tone="danger" />
+        <Stat href="/admin/payments" label={T("পেমেন্ট যাচাই বাকি", "Payments to verify")} value={f.payments ?? 0} icon={Wallet} tone="danger" />
         {view === "admin" && <>
-          <Stat href="/admin/courses" label={T("ভর্তি আবেদন পর্যালোচনা", "Admissions to review")} value={a.admissions ?? 0} icon={GraduationCap} tone="warn" />
+          <Stat href="/admin/admissions" label={T("ভর্তি আবেদন পর্যালোচনা", "Admissions to review")} value={a.admissions ?? 0} icon={GraduationCap} tone="warn" />
           <Stat href="/admin/applications" label={T("শিক্ষক/ডাক্তার আবেদন", "Teacher & doctor applications")} value={(a.teacher_apps ?? 0) + (a.doctor_apps ?? 0)} icon={Stethoscope} tone="warn" hint={`${a.doctor_apps ?? 0} ${T("ডাক্তার", "doctor")} · ${a.teacher_apps ?? 0} ${T("শিক্ষক", "teacher")}`} />
           <Stat href="/support" label={T("খোলা সাপোর্ট টিকিট", "Open support tickets")} value={a.tickets ?? 0} icon={LifeBuoy} tone="warn" />
           <Stat href="/admin" label={T("ডাক্তার নির্ধারণ বাকি কেস", "Unassigned cases")} value={a.unassigned_cases ?? 0} icon={ClipboardList} />
@@ -171,7 +171,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Stat href="/admin/courses" label={T("মোট ভর্তি (এনরোল)", "Total enrolments")} value={a.enrollments ?? 0} icon={CheckCircle2} tone="good" /></>}
       </section>
       <Tiles title={view === "admin" ? T("প্রশাসন", "Administration") : T("ফাইন্যান্স", "Finance")} items={view === "admin" ? [
-        { href: "/admin/courses", label: T("কোর্স ম্যানেজমেন্ট", "Course management"), desc: T("কোর্স, ভর্তি ফর্ম, ভর্তি ও পেমেন্ট", "Courses, forms, admissions, payments"), icon: GraduationCap, badge: (a.admissions ?? 0) + (a.payments ?? 0) },
+        { href: "/admin/courses", label: T("কোর্স", "Courses"), desc: T("কোর্স তৈরি ও ব্যবস্থাপনা", "Create and manage courses"), icon: GraduationCap },
+        { href: "/admin/admissions", label: T("ভর্তি আবেদন", "Applications"), desc: T("আবেদন পর্যালোচনা ও এনরোল", "Review and enrol students"), icon: ClipboardCheck, badge: a.admissions },
+        { href: "/admin/payments", label: T("পেমেন্ট যাচাই", "Payments"), desc: T("ভেরিফাই বা রিজেক্ট", "Verify or reject"), icon: Wallet, badge: a.payments },
         { href: "/admin/applications", label: T("আবেদন", "Applications"), desc: T("শিক্ষক ও ডাক্তার অনুমোদন", "Approve teachers & practitioners"), icon: Stethoscope, badge: (a.teacher_apps ?? 0) + (a.doctor_apps ?? 0) },
         { href: "/admin", label: T("কেস ও কনটেন্ট", "Cases & content"), desc: T("কেস অ্যাসাইন, নোটিশ, গ্রুপ", "Assign cases, notices, groups"), icon: ShieldCheck, badge: a.unassigned_cases },
         { href: "/admin/questions/bank", label: T("কেস প্রশ্নব্যাংক", "Case question bank"), desc: T("প্রশ্ন, শর্ত, সতর্কতা", "Questions, logic, alerts"), icon: ClipboardList },
@@ -179,7 +181,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         { href: "/admin/settings", label: T("সেটিংস", "Settings"), desc: T("পেমেন্ট নম্বর, রিফান্ড", "Payment numbers, refunds"), icon: Settings },
         { href: "/support", label: T("সাপোর্ট", "Support"), desc: T("টিকিট", "Tickets"), icon: LifeBuoy, badge: a.tickets },
         ...(roles.includes("super_admin") ? [{ href: "/admin/staff", label: T("স্টাফ", "Staff"), desc: T("অ্যাডমিন ও দায়িত্ব", "Admins & duties"), icon: Users }] : []),
-      ] : [{ href: "/admin/settings", label: T("ফাইন্যান্স", "Finance"), desc: T("পেমেন্ট ও রিফান্ড", "Payments & refunds"), icon: CreditCard, badge: f.payments }]} />
+      ] : [{ href: "/admin/payments", label: T("পেমেন্ট যাচাই", "Payments"), desc: T("ভেরিফাই বা রিজেক্ট", "Verify or reject"), icon: Wallet, badge: f.payments }, { href: "/admin/settings", label: T("রিফান্ড ও সেটিংস", "Refunds & settings"), desc: T("রিফান্ড, পেমেন্ট নম্বর", "Refunds, payment numbers"), icon: CreditCard }]} />
       {view === "admin" && <Block title={T("সাম্প্রতিক কার্যক্রম (অডিট)", "Recent activity (audit)")} href="/admin/analytics" empty={T("কোনো লগ নেই।", "No log entries.")}>{audit?.map((l) => <Row key={l.id} href="/admin/analytics" title={l.action} meta={`${l.table_name} · ${new Date(l.created_at).toLocaleString()}`} />)}</Block>}</>);
   }
 

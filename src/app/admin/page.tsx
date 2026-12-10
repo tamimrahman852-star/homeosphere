@@ -37,18 +37,6 @@ async function assignCase(fd: FormData) {
   const { error } = await supabase.from("case_assignments").insert({ case_id: String(fd.get("case")), practitioner_id: String(fd.get("practitioner")) });
   return finish("/admin", error, "Done successfully");
 }
-async function reviewPayment(fd: FormData) {
-  "use server";
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("review_payment", { p_payment: String(fd.get("id")), p_ok: fd.get("ok") === "1" });
-  return finish("/admin", error, "Done successfully");
-}
-async function reviewAdmission(fd: FormData) {
-  "use server";
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("review_admission", { p_adm: String(fd.get("id")), p_ok: fd.get("ok") === "1", p_reason: s(fd, "reason") });
-  return finish("/admin", error, "Done successfully");
-}
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const supabase = await guard();
@@ -72,16 +60,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       {subs?.map((c) => <form key={c.id} action={assignCase} className="card my-3 flex flex-col gap-2 text-sm sm:flex-row sm:items-center"><input type="hidden" name="case" value={c.id} /><span className="font-semibold sm:mr-auto">Case {c.id.slice(0, 8)}</span>
         <select name="practitioner" className="field sm:!w-auto sm:min-w-[12rem]">{vps?.map((v: any) => <option key={v.user_id} value={v.user_id}>{v.profiles?.full_name}</option>)}</select><SubmitButton className="btn">Assign</SubmitButton></form>)}
       {!subs?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="h2">Pending payments</h2>
-      {pays?.map((p: any) => <div key={p.id} className="card my-3 text-sm">{p.profiles?.full_name} · {p.method} · {p.sender_number} · txn {p.transaction_id} · ৳{p.amount}
-        <form action={reviewPayment} className="mt-3 grid grid-cols-2 gap-2 sm:flex"><input type="hidden" name="id" value={p.id} /><SubmitButton name="ok" value="1" className="btn btn-ok">Verify</SubmitButton><SubmitButton name="ok" value="0" className="btn btn-danger">Reject</SubmitButton></form></div>)}
-      {!pays?.length && <p className="text-sm text-slate-500">None.</p>}
-      <h2 className="h2">Admissions to review</h2>
-      {adms?.map((a: any) => { const inv = Array.isArray(a.invoices) ? a.invoices[0] : a.invoices; return (
-        <div key={a.id} className="card my-3 text-sm"><b>{a.name_en ?? a.profiles?.full_name}</b> → {a.courses?.title} · invoice: <b>{inv?.status}</b><p className="text-xs text-slate-500">College: {a.college_name ?? "-"} · Year: {a.dhms_year ?? "-"} · WhatsApp: {a.whatsapp ?? "-"} · 9:30pm class: {a.class_930 === null ? "-" : a.class_930 ? "Yes" : "No"}{a.note ? ` · Note: ${a.note}` : ""}</p>
-          <form action={reviewAdmission} className="mt-3 grid grid-cols-2 gap-2 sm:flex"><input type="hidden" name="id" value={a.id} /><input name="reason" placeholder="Rejection reason" className="field col-span-2 sm:flex-1" />
-            <SubmitButton name="ok" value="1" className="btn btn-ok">Approve</SubmitButton><SubmitButton name="ok" value="0" className="btn btn-danger">Reject</SubmitButton></form></div>); })}
-      {!adms?.length && <p className="text-sm text-slate-500">None.</p>}
+      <a href="/admin/payments" className="card card-hover my-3 block text-sm font-semibold">Payments: verify or reject student payments (now in its own section) →</a>
+      <a href="/admin/admissions" className="card card-hover my-3 block text-sm font-semibold">Applications: review admissions and enrol students (now in its own section) →</a>
       <h2 className="h2">Add content</h2><div className="grid gap-4 md:grid-cols-2 [&>form]:mb-0">
         <F table="colleges" title="Add college (use verified data only)"><input name="name" required placeholder="Name" className={inp} /><input name="division" placeholder="Division" className={inp} /><input name="district" placeholder="District" className={inp} /><input name="address" placeholder="Address" className={inp} /><input name="phone" placeholder="Phone" className={inp} /><input name="email" placeholder="Email" className={inp} /><input name="website" placeholder="Website" className={inp} /><input name="approval_info" placeholder="Approval info (verified)" className={inp} /><textarea name="description" placeholder="Description" className={inp} /></F>
         <F table="courses" title="Add course"><input name="title" required placeholder="Title" className={inp} /><textarea name="description" placeholder="Description" className={inp} /><input name="fee" type="number" min="0" placeholder="Fee (BDT)" className={inp} /></F>
